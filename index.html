@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GEX Levels — dealer gamma, mapped · By Amine</title>
+<meta name="description" content="Hourly NDX + QQQ gamma exposure levels — Gamma Flip, Call/Put Walls, 0DTE and ranked Γ levels — ready to paste into the GEX Levels TradingView indicator.">
+<meta name="theme-color" content="#050608">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#levels">Skip to today's levels</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="GEX Levels home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#2cf2ff" stroke-opacity=".35"/><path d="M11 23V9h11v3.2" fill="none" stroke="#2cf2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      GEX<b>/</b>LEVELS
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="opt" href="#levels">Snapshots</a>
+      <a class="opt" href="#pine">Pine Script</a>
+      <a href="learn.html">What is GEX?</a>
+      <a class="nav-cta" href="#levels">Today's levels</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ───────────── HERO: scroll-driven 3D gamma landscape -->
+  <section class="hero" id="top" aria-label="Introduction">
+    <div class="hero-stage">
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <div class="hero-fallback" aria-hidden="true"></div>
+
+      <div class="hero-copy" id="heroCopy">
+        <div class="wrap">
+          <p class="eyebrow">NDX + QQQ · dealer gamma exposure</p>
+          <h1>The market has a <span class="glow">shape</span>.</h1>
+          <p class="hero-lede">Options dealers hedge where gamma is concentrated. Those prices become the walls, magnets and flip points of the day. Mapped every hour, ready for your TradingView chart.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#levels">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+              Get today's levels
+            </a>
+            <a class="btn btn-ghost" href="learn.html">What is GEX?</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="captions" aria-hidden="true">
+        <div class="caption" data-from=".22" data-to=".44"><div class="wrap">
+          <span class="k">01 · Peaks</span>
+          <h2>Where dealers are long gamma, price gets pinned.</h2>
+          <p>They sell rallies and buy dips to stay hedged. Ranges tighten, moves fade.</p>
+        </div></div>
+        <div class="caption" data-from=".46" data-to=".68"><div class="wrap">
+          <span class="k">02 · Valleys</span>
+          <h2>Where they are short gamma, moves accelerate.</h2>
+          <p>Hedging now chases price. Below the Gamma Flip, trends run further than you expect.</p>
+        </div></div>
+        <div class="caption" data-from=".70" data-to=".96"><div class="wrap">
+          <span class="k">03 · Levels</span>
+          <h2>Every ridge becomes a line on your chart.</h2>
+          <p>Gamma Flip, Call &amp; Put Walls, 0DTE and ranked Γ levels, drawn by the GEX Levels indicator.</p>
+        </div></div>
+      </div>
+
+      <div class="progress-rail" aria-hidden="true"><b id="rail"></b></div>
+
+      <div class="hero-meta" id="heroMeta">
+        <div class="wrap" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px">
+          <span class="signature">Built <span class="sig">By Amine</span></span>
+          <span class="scroll-cue" aria-hidden="true"><i></i>Scroll</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── SNAPSHOTS -->
+  <section class="section" id="levels" aria-labelledby="levels-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="kicker">Live snapshot</span>
+        <h2 id="levels-title">Today's gamma levels</h2>
+        <p>Computed from the NDX and QQQ option chains and refreshed every hour during the US session. Prices are in NDX points; the indicator maps them to NQ / MNQ automatically.</p>
+      </div>
+
+      <div class="live reveal" role="status" aria-live="polite">
+        <span class="dot" id="liveDot" aria-hidden="true"></span>
+        <span id="liveText">Loading the latest snapshot…</span>
+        <span class="sep" aria-hidden="true"></span>
+        <span id="nextCheck">Auto refresh on</span>
+      </div>
+
+      <div class="notice reveal" id="weekendNote" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        <span>This snapshot was taken over the weekend. Quotes are frozen and open interest is Friday's — levels are valid, but they are re-priced with stale prices until the next run.</span>
+      </div>
+
+      <dl class="stats reveal" style="--d:.05s">
+        <div class="stat"><dt>Session</dt><dd id="sSession">—<small id="sAsof"></small></dd></div>
+        <div class="stat"><dt>Regime</dt><dd id="sRegime">—<small id="sRegimeTxt"></small></dd></div>
+        <div class="stat"><dt>Net GEX</dt><dd id="sGex">—<small>$ per 1% move</small></dd></div>
+        <div class="stat"><dt>NDX spot</dt><dd id="sSpot">—<small id="sFlipDist"></small></dd></div>
+        <div class="stat"><dt>Levels</dt><dd id="sCount">—<small id="sSnaps"></small></dd></div>
+      </dl>
+
+      <div class="levels-grid">
+        <div class="panel glow ladder-wrap reveal" style="--d:.1s">
+          <h3>Level map</h3>
+          <p class="sub">Every level against the current NDX price.</p>
+          <svg id="ladder" role="img" aria-labelledby="ladderTitle"><title id="ladderTitle">Price ladder of today's GEX levels</title></svg>
+        </div>
+
+        <div class="panel table-wrap reveal" style="--d:.15s">
+          <h3>All levels</h3>
+          <p class="sub">[+] tiers count independent sources that agree on the price.</p>
+          <div class="filters" role="group" aria-label="Filter levels">
+            <button class="chip" type="button" data-f="all" aria-pressed="true">All</button>
+            <button class="chip" type="button" data-f="core" aria-pressed="false">Flip &amp; Walls</button>
+            <button class="chip" type="button" data-f="front" aria-pressed="false">0DTE</button>
+            <button class="chip" type="button" data-f="gamma" aria-pressed="false">Γ levels</button>
+            <button class="chip" type="button" data-f="lambda" aria-pressed="false">λ levels</button>
+          </div>
+          <div class="tbl-scroll">
+            <table>
+              <thead><tr><th scope="col">Level</th><th scope="col" class="num">NDX</th><th scope="col" class="num">From spot</th><th scope="col" class="num">GEX</th><th scope="col">Tier</th></tr></thead>
+              <tbody id="rows"><tr><td colspan="5" style="color:var(--dim)">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel glow copy-box reveal">
+        <div class="copy-head">
+          <div>
+            <h3>Snapshots for TradingView</h3>
+            <p class="sub" id="pasteInfo">Paste into GEX Levels → Settings → Inputs → GEX snapshots.</p>
+          </div>
+          <div class="copy-actions">
+            <button class="btn btn-primary" type="button" id="copySnap" data-label="Copy snapshots">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              <span>Copy snapshots</span>
+            </button>
+            <a class="btn" href="data/snapshots.txt" download="GEX_snapshots.txt">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+              Download .txt
+            </a>
+          </div>
+        </div>
+        <pre class="pre" id="snapPre" tabindex="0" aria-label="Snapshot text">Loading…</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── PINE SCRIPT -->
+  <section class="section" id="pine" aria-labelledby="pine-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="kicker">The indicator</span>
+        <h2 id="pine-title">GEX Levels for TradingView</h2>
+        <p>Thin bands across the whole chart, sized to the timeframe you are on, with small tags in the style of professional GEX tools. Pine Script v6, free to copy.</p>
+      </div>
+
+      <ol class="howto reveal">
+        <li><strong>Copy the script</strong> below and open the <strong>Pine Editor</strong> in TradingView.</li>
+        <li>Select all, paste, then <strong>Save</strong> and <strong>Add to chart</strong> (NQ, MNQ, NDX or QQQ).</li>
+        <li>Open the indicator's <strong>Settings → Inputs</strong> and paste the snapshots from above.</li>
+      </ol>
+
+      <div class="panel glow code reveal" style="--d:.08s">
+        <div class="code-bar">
+          <span class="file"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>GEX_Levels.pine <span id="pineMeta" style="color:var(--dim)"></span></span>
+          <div class="copy-actions">
+            <button class="btn btn-primary" type="button" id="copyPine" data-label="Copy Pine Script">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              <span>Copy Pine Script</span>
+            </button>
+            <a class="btn" href="data/GEX_Levels.pine" download="GEX_Levels.pine">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+              Download
+            </a>
+          </div>
+        </div>
+        <div class="code-body" tabindex="0" aria-label="Pine Script source"><pre id="pineCode"><span class="ln">Loading…</span></pre></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>
+      <span class="signature"><span class="sig">By Amine</span></span>
+      <p>Educational tool, not financial advice. Data: public NDX &amp; QQQ option chains (delayed ~15 min, open interest once a day). Levels are estimates of dealer positioning.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="#levels">Snapshots</a>
+      <a href="#pine">Pine Script</a>
+      <a href="learn.html">What is GEX?</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toastText"></span>
+</div>
+
+<script type="module" src="assets/js/hero.js"></script>
+<script src="assets/js/app.js" defer></script>
+</body>
+</html>
