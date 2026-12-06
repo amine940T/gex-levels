@@ -1,0 +1,426 @@
+//@version=6
+// =====================================================================================
+//  GEX LEVELS v3 — GEX Suite-style levels from our own NDX+QQQ snapshots
+//
+//  DATA   Paste the contents of  D:\TradingStrat\GEX_snapshots.txt  into "GEX snapshots".
+//         That file is rewritten automatically (OTEX_daily.ps1 → suite_levels.py).
+//  LEVELS Gamma Flip · Call Wall · Put Wall (all expiries)
+//         Gamma Flip / Call Wall / Put Wall 0DTE (front expiry, OI + volume)
+//         Γ-1…Γ-10  ranked gamma levels of NDX+QQQ      (GEX Suite "GEX Levels 1-10")
+//         λ-1…λ-5   ranked levels of the NDX-only chain (our stand-in for "Secondary Levels")
+//         [+] [++] [+++] = 2 / 3 / 4 independent sources agree (NDX, QQQ, front expiry,
+//         3-of-5-session persistence). GEX Suite's own formulas are not public: this is a replica.
+//  LOOK   Thin translucent bands across the whole chart, height = k × ATR(100) of THIS
+//         timeframe, so they stay thin on 1m and on 4h. Small right-hand tags, nearby
+//         levels merged into one tag; price / GEX / NDX strike in the tooltip.
+//  TF     Auto level set: ≤15m everything · 30m–4h core + 0DTE + Γ-1…5 + λ-1…3 · ≥1D core + Γ.
+//  HIST   Optional thin lines of past days (plots, no 500-object limit).
+// =====================================================================================
+indicator("GEX Levels", shorttitle = "GEX", overlay = true, max_boxes_count = 100, max_lines_count = 100, max_labels_count = 100)
+
+// ─────────────────────────────────────────────────────────────────── INPUTS
+const string G1 = "GEX data"
+string levelsTxt = input.text_area("", "GEX snapshots (paste GEX_snapshots.txt)", group = G1)
+string nameFilt  = input.string("NDX+QQQ", "Use snapshots whose name contains", group = G1, tooltip = "Empty = every META line.")
+string refSym    = input.symbol("NASDAQ:NDX", "Levels are priced in", group = G1)
+string mapMode   = input.string("Auto", "Map levels to this chart", options = ["Auto", "None", "Offset (futures/CFD)", "Ratio (ETF)"], group = G1)
+float  manualOff = input.float(0.0, "Extra manual offset (points)", group = G1)
+int    basisN    = input.int(12, "Basis samples (median of last N cash-session bars)", minval = 1, maxval = 60, group = G1)
+bool   cashOnly  = input.bool(true, "Measure basis only 09:30–16:00 ET (frozen overnight)", group = G1)
+float  rollJump  = input.float(60.0, "Basis jump that means a contract roll (points)", minval = 1, group = G1)
+bool   useNewest = input.bool(true, "Snapshot is older than this session → still show it (marked STALE)", group = G1)
+
+const string G2 = "Levels"
+string levelSet = input.string("Auto", "Level set", options = ["Auto", "All", "Custom"], group = G2,
+     tooltip = "Auto: ≤15m all levels · 30m–4h core + 0DTE + Γ-1…5 + λ-1…3 · daily+ core + Γ-1…10.\nCustom: use the switches below.")
+bool  showF   = input.bool(true, "Gamma Flip",      inline = "a", group = G2)
+bool  showW   = input.bool(true, "Call / Put Wall", inline = "a", group = G2)
+bool  showF0  = input.bool(true, "Flip 0DTE",       inline = "b", group = G2)
+bool  showW0  = input.bool(true, "Walls 0DTE",      inline = "b", group = G2)
+int   nG      = input.int(10, "Γ levels (Custom)", minval = 0, maxval = 10, inline = "c", group = G2)
+int   nL      = input.int(5, "λ levels (Custom)", minval = 0, maxval = 5, inline = "c", group = G2)
+int   minTier = input.int(0, "Hide Γ/λ below tier", minval = 0, maxval = 3, group = G2, tooltip = "1 = only [+] and stronger.")
+
+const string G3 = "Style"
+float bandK    = input.float(0.07, "Band half-height × ATR(100) of this timeframe", minval = 0, step = 0.01, group = G3)
+int   minTicks = input.int(2, "Band minimum (ticks)", minval = 0, group = G3)
+int   fillT    = input.int(85, "Band transparency", minval = 0, maxval = 100, group = G3)
+bool  ctrLine  = input.bool(true, "Centre line", group = G3)
+string lblSz   = input.string("Small", "Tag size", options = ["Tiny", "Small", "Normal"], group = G3)
+int   lblOff   = input.int(3, "Tag distance (bars right of the last bar)", minval = 0, maxval = 50, group = G3)
+bool  showPx   = input.bool(false, "Show price in tags", group = G3)
+float mergeK   = input.float(0.5, "Merge tags closer than × ATR(100)", minval = 0, step = 0.1, group = G3)
+color C_FLIP = input.color(#2962FF, "Flip",  inline = "c1", group = G3)
+color C_CALL = input.color(#089981, "Call",  inline = "c1", group = G3)
+color C_PUT  = input.color(#F23645, "Put",   inline = "c1", group = G3)
+color C_G    = input.color(#00ACC1, "Γ",     inline = "c2", group = G3)
+color C_L    = input.color(#8E24AA, "λ",     inline = "c2", group = G3)
+
+const string G4 = "History / panel / alerts"
+bool  showHist = input.bool(false, "Past days as thin lines (Flip, Walls, Flip 0DTE, Γ-1…3)", group = G4)
+bool  showTbl  = input.bool(true, "Info panel", group = G4)
+bool  tintBg   = input.bool(false, "Tint background by side of the Gamma Flip", group = G4)
+float alTol    = input.float(15.0, "Alert tolerance around a level (± points)", minval = 0, group = G4,
+     tooltip = "Used only for alerts and the panel (NDX→NQ conversion error is ~15–20 pts), not for drawing.")
+bool  alBand   = input.bool(true, "Alert: close comes within tolerance of a shown level", group = G4)
+bool  alBreak  = input.bool(true, "Alert: close breaks through a shown level", group = G4)
+bool  alFlip   = input.bool(true, "Alert: close crosses the Gamma Flip", group = G4)
+
+// ─────────────────────────────────────────────────────────────────── TIME HELPERS
+NYTZ = "America/New_York"
+dayKey(int t) => year(t, NYTZ) * 10000 + month(t, NYTZ) * 100 + dayofmonth(t, NYTZ)
+isWeekend(int t) => dayofweek(t, NYTZ) == dayofweek.saturday or dayofweek(t, NYTZ) == dayofweek.sunday
+nextSession(int t, int cutHour) =>
+    int d = t
+    if hour(t, NYTZ) >= cutHour
+        d += 86400000
+    while isWeekend(d)
+        d += 86400000
+    dayKey(d)
+snapDay(int t) => nextSession(t, 16)      // a snapshot taken after the 16:00 close is for the next session
+barDay(int t)  => nextSession(t, 18)      // futures bars after 18:00 ET belong to the next session
+inCash(int t) =>
+    int m = hour(t, NYTZ) * 60 + minute(t, NYTZ)
+    not isWeekend(t) and m >= 570 and m < 960
+thirdFriday(int t) =>
+    int first = timestamp(NYTZ, year(t, NYTZ), month(t, NYTZ), 1, 12, 0)
+    1 + (6 - dayofweek(first, NYTZ) + 7) % 7 + 14
+isRollWeek(int t) =>
+    int m = month(t, NYTZ)
+    int d = dayofmonth(t, NYTZ)
+    int tf = thirdFriday(t)
+    (m == 3 or m == 6 or m == 9 or m == 12) and d >= tf - 9 and d <= tf
+
+// ─────────────────────────────────────────────────────────────────── PARSE (once)
+// token: price|info|type|tier   (old format price|label|type: N+/N- become Γ-1… in order)
+var array<float>  lvP = array.new<float>()
+var array<string> lvT = array.new<string>()
+var array<string> lvI = array.new<string>()
+var array<int>    lvR = array.new<int>()
+var array<int>    snE = array.new<int>()
+var array<int>    snA = array.new<int>()
+var array<int>    snB = array.new<int>()
+var array<int>    snDay  = array.new<int>()
+var array<string> snAsof = array.new<string>()
+var array<string> snGex  = array.new<string>()
+var array<string> snReg  = array.new<string>()
+var array<string> snStat = array.new<string>()
+var array<int>    ord = array.new<int>()
+
+if barstate.isfirst
+    string s = str.replace_all(str.replace_all(levelsTxt, "\r", ""), "\n", ";")
+    bool take = false
+    int nodeK = 0
+    for tok in str.split(s, ";")
+        array<string> f = str.split(str.trim(tok), "|")
+        if f.size() >= 8 and str.contains(f.get(0), "META")
+            if snB.size() < snA.size()
+                snB.push(lvP.size())
+            int ep = int(str.tonumber(f.get(3)))
+            take := not na(ep) and (nameFilt == "" or str.contains(f.get(1), nameFilt))
+            nodeK := 0
+            if take
+                snE.push(ep)
+                snA.push(lvP.size())
+                snDay.push(snapDay(ep))
+                snAsof.push(f.get(2))
+                snGex.push(f.get(4))
+                snReg.push(f.get(5))
+                snStat.push(f.get(7))
+        else if take and f.size() >= 3
+            float p = str.tonumber(f.get(0))
+            string t = str.trim(f.get(2))
+            if not na(p)
+                if t == "N+" or t == "N-"
+                    nodeK += 1
+                    t := "G" + str.tostring(nodeK)
+                lvP.push(p)
+                lvT.push(t)
+                lvI.push(f.size() >= 4 ? str.trim(f.get(1)) : "")
+                lvR.push(f.size() >= 4 ? nz(int(str.tonumber(f.get(3)))) : 0)
+    if snB.size() < snA.size()
+        snB.push(lvP.size())
+    ord := snE.sort_indices(order.ascending)
+
+// ─────────────────────────────────────────────────────────────────── MAP NDX → CHART
+int    tfSec   = timeframe.in_seconds()
+int    tfMs    = tfSec * 1000
+string basisTf = tfSec <= 300 ? timeframe.period : tfSec <= 86400 ? "5" : "60"
+string ltf     = tfSec <= timeframe.in_seconds(basisTf) ? timeframe.period : basisTf
+[rT, rC] = request.security_lower_tf(refSym, ltf, [time, close], ignore_invalid_symbol = true)
+[cT, cC] = request.security_lower_tf(syminfo.tickerid, ltf, [time, close])
+
+var array<float> offS = array.new<float>()
+var array<float> ratS = array.new<float>()
+var int lastBasisT = na
+var int rollT = na
+if rT.size() > 0 and cT.size() > 0
+    int j = 0
+    int k = 0
+    while j < cT.size() and k < rT.size()
+        int t1 = cT.get(j)
+        int t2 = rT.get(k)
+        if t1 == t2
+            float rc = rC.get(k)
+            if rc > 0 and (not cashOnly or inCash(t1))
+                float o = cC.get(j) - rc
+                if offS.size() >= 3 and math.abs(o - offS.median()) > rollJump
+                    offS.clear()
+                    ratS.clear()
+                    rollT := t1
+                offS.push(o)
+                ratS.push(cC.get(j) / rc)
+                lastBasisT := t1
+            j += 1
+            k += 1
+        else if t1 < t2
+            j += 1
+        else
+            k += 1
+    while offS.size() > basisN
+        offS.shift()
+        ratS.shift()
+
+float  basisOff = offS.size() > 0 ? offS.median() : na
+float  ratio    = ratS.size() > 0 ? ratS.median() : na
+bool   sameSym  = ticker.standard(syminfo.tickerid) == ticker.standard(refSym)
+string mode = mapMode == "None" ? "None" : str.contains(mapMode, "Offset") ? "Offset" : str.contains(mapMode, "Ratio") ? "Ratio" :
+     sameSym ? "None" : (not na(ratio) and ratio > 0.9 and ratio < 1.1) ? "Offset" : "Ratio"
+bool mapReady = mode == "None" or (mode == "Offset" ? not na(basisOff) : not na(ratio))
+
+mapP(float p) =>
+    float m = switch mode
+        "Offset" => na(basisOff) ? p : p + basisOff
+        "Ratio"  => na(ratio)  ? p : p * ratio
+        => p
+    m + manualOff
+
+// ─────────────────────────────────────────────────────────────────── LEVEL HELPERS
+isGL(string t) => str.startswith(t, "G") or str.startswith(t, "L")
+rankOf(string t) => isGL(t) ? nz(int(str.tonumber(str.substring(t, 1)))) : 0
+isFront(string t) => t == "F0" or t == "CW0" or t == "PW0"
+isCore(string t) => t == "F" or t == "CW" or t == "PW"
+
+// 0 = ≤15m, 1 = 30m–4h, 2 = daily and above
+int tfClass = tfSec <= 900 ? 0 : tfSec < 86400 ? 1 : 2
+
+shown(string t, int tier) =>
+    bool g = str.startswith(t, "G")
+    bool l = str.startswith(t, "L")
+    int  n = rankOf(t)
+    bool ok = false
+    if levelSet == "All"
+        ok := true
+    else if levelSet == "Auto"
+        ok := isCore(t) or tfClass == 0 or (tfClass == 1 and (isFront(t) or (g and n <= 5) or (l and n <= 3))) or (tfClass == 2 and g)
+    else
+        ok := (t == "F" and showF) or ((t == "CW" or t == "PW") and showW) or (t == "F0" and showF0) or
+             ((t == "CW0" or t == "PW0") and showW0) or (g and n <= nG) or (l and n <= nL)
+    ok and (not (g or l) or tier >= minTier)
+
+colorOf(string t) =>
+    t == "F" or t == "F0" ? C_FLIP : t == "CW" or t == "CW0" ? C_CALL : t == "PW" or t == "PW0" ? C_PUT :
+     str.startswith(t, "L") ? C_L : C_G
+
+priority(string t) =>
+    switch t
+        "F"   => 7
+        "CW"  => 6
+        "PW"  => 6
+        "F0"  => 5
+        "CW0" => 4
+        "PW0" => 4
+        => str.startswith(t, "G") ? 3 : 2
+
+tierTxt(int r) => r >= 3 ? " [+++]" : r == 2 ? " [++]" : r == 1 ? " [+]" : ""
+
+tagOf(string t, string info, int tier) =>
+    string front = info == "" ? "0DTE" : info
+    string base = switch t
+        "F"   => "Gamma Flip"
+        "CW"  => "Call Wall"
+        "PW"  => "Put Wall"
+        "F0"  => "Gamma Flip " + front
+        "CW0" => "Call Wall " + front
+        "PW0" => "Put Wall " + front
+        => (str.startswith(t, "L") ? "λ-" : "Γ-") + str.tostring(rankOf(t))
+    base + tierTxt(tier)
+
+lblSize = lblSz == "Tiny" ? size.tiny : lblSz == "Normal" ? size.normal : size.small
+
+float atr100 = ta.atr(100)
+float halfH  = math.max(bandK * nz(atr100, close * 0.001), minTicks * syminfo.mintick)
+
+// ─────────────────────────────────────────────────────────────────── SNAPSHOT FOR EACH BAR (history / alerts)
+int nSnap = snE.size()
+var int ptr = -1
+while ptr + 1 < nSnap and snE.get(ord.get(ptr + 1)) <= time
+    ptr += 1
+int barSnap = ptr >= 0 and mapReady and snDay.get(ord.get(ptr)) == barDay(time) ? ord.get(ptr) : -1
+
+// current (drawn) snapshot = newest one available; STALE if it was made for an earlier session
+int  cur   = nSnap > 0 and mapReady ? ord.get(nSnap - 1) : -1
+bool stale = cur >= 0 and snDay.get(cur) < barDay(time)
+if stale and not useNewest
+    cur := -1
+
+levelIn(int sn, string typ) =>
+    float v = na
+    if sn >= 0 and snB.get(sn) > snA.get(sn)
+        for i = snA.get(sn) to snB.get(sn) - 1
+            if lvT.get(i) == typ
+                v := mapP(lvP.get(i))
+                break
+    v
+
+// ─────────────────────────────────────────────────────────────────── DRAW CURRENT LEVELS (last bar)
+var array<box>   bxs = array.new<box>()
+var array<line>  lns = array.new<line>()
+var array<label> lbs = array.new<label>()
+
+if barstate.islast
+    for b in bxs
+        b.delete()
+    for l in lns
+        l.delete()
+    for l in lbs
+        l.delete()
+    bxs.clear()
+    lns.clear()
+    lbs.clear()
+    if cur >= 0 and snB.get(cur) > snA.get(cur)
+        array<float>  iP   = array.new<float>()
+        array<string> iTag = array.new<string>()
+        array<string> iTip = array.new<string>()
+        array<int>    iPri = array.new<int>()
+        array<color>  iCol = array.new<color>()
+        for i = snA.get(cur) to snB.get(cur) - 1
+            string t = lvT.get(i)
+            int tier = lvR.get(i)
+            if shown(t, tier)
+                float c = mapP(lvP.get(i))
+                color col = colorOf(t)
+                string tag = tagOf(t, lvI.get(i), tier)
+                // band + centre line (skip a duplicate band at the same price)
+                bool dup = false
+                for p in iP
+                    if math.abs(p - c) < halfH
+                        dup := true
+                if not dup
+                    bxs.push(box.new(time - tfMs, c + halfH, time, c - halfH, xloc = xloc.bar_time, extend = extend.both,
+                         border_color = color.new(col, 100), border_width = 0, bgcolor = color.new(col, fillT)))
+                    if ctrLine
+                        lns.push(line.new(time - tfMs, c, time, c, xloc = xloc.bar_time, extend = extend.both,
+                             color = color.new(col, 45), width = 1, style = isFront(t) ? line.style_dashed : line.style_solid))
+                string info = lvI.get(i)
+                iP.push(c)
+                iTag.push(tag + (showPx ? " " + str.tostring(c, format.mintick) : ""))
+                iTip.push(tag + "   " + str.tostring(c, format.mintick) + "   (NDX " + str.tostring(lvP.get(i), "#.##") + ")" +
+                     (isGL(t) or isCore(t) and info != "" ? "   GEX " + info : "") +
+                     (tier > 0 ? "\n" + str.tostring(tier + 1) + " independent sources agree" : ""))
+                iPri.push(priority(t))
+                iCol.push(col)
+        // merge close levels into one tag
+        float mergeD = mergeK * nz(atr100, 0)
+        array<int> idx = iP.sort_indices(order.ascending)
+        int n = idx.size()
+        int a = 0
+        while a < n
+            int  e = a
+            while e + 1 < n and iP.get(idx.get(e + 1)) - iP.get(idx.get(e)) <= mergeD
+                e += 1
+            int best = idx.get(a)
+            for m = a to e
+                int q = idx.get(m)
+                if iPri.get(q) > iPri.get(best)
+                    best := q
+            // highest priority first, then the rest by price (top to bottom)
+            string txt = iTag.get(best)
+            string tip = iTip.get(best)
+            for m = e to a
+                int q = idx.get(m)
+                if q != best
+                    txt += " · " + iTag.get(q)
+                    tip += "\n" + iTip.get(q)
+            lbs.push(label.new(time + lblOff * tfMs, iP.get(best), txt, xloc = xloc.bar_time, style = label.style_label_left,
+                 color = color.new(color.black, 100), textcolor = iCol.get(best), size = lblSize, tooltip = tip))
+            a := e + 1
+
+// ─────────────────────────────────────────────────────────────────── HISTORY (plots)
+histVal(string typ) =>
+    float v = na
+    if showHist and barSnap >= 0 and barDay(time) == barDay(time[1])
+        v := levelIn(barSnap, typ)
+    v
+plot(histVal("F"),  "Hist Gamma Flip", color.new(C_FLIP, 40), 1, plot.style_linebr, display = display.pane)
+plot(histVal("CW"), "Hist Call Wall",  color.new(C_CALL, 40), 1, plot.style_linebr, display = display.pane)
+plot(histVal("PW"), "Hist Put Wall",   color.new(C_PUT, 40),  1, plot.style_linebr, display = display.pane)
+plot(histVal("F0"), "Hist Flip 0DTE",  color.new(C_FLIP, 65), 1, plot.style_linebr, display = display.pane)
+plot(histVal("G1"), "Hist Γ-1",        color.new(C_G, 55),    1, plot.style_linebr, display = display.pane)
+plot(histVal("G2"), "Hist Γ-2",        color.new(C_G, 65),    1, plot.style_linebr, display = display.pane)
+plot(histVal("G3"), "Hist Γ-3",        color.new(C_G, 75),    1, plot.style_linebr, display = display.pane)
+
+// ─────────────────────────────────────────────────────────────────── REGIME / ALERTS (session's own snapshot)
+float flipB = levelIn(barSnap, "F")
+int side = na(flipB) ? 0 : close > flipB + alTol ? 1 : close < flipB - alTol ? -1 : 0
+bgcolor(tintBg and barSnap >= 0 and not na(flipB) ? (side == 1 ? color.new(C_CALL, 94) : side == -1 ? color.new(C_PUT, 94) : color.new(C_FLIP, 94)) : na)
+
+if barstate.isconfirmed and barSnap >= 0 and snB.get(barSnap) > snA.get(barSnap)
+    string msg = ""
+    for i = snA.get(barSnap) to snB.get(barSnap) - 1
+        string t = lvT.get(i)
+        if shown(t, lvR.get(i)) and t != "F"
+            float c = mapP(lvP.get(i))
+            string nm = tagOf(t, lvI.get(i), lvR.get(i)) + " " + str.tostring(c, format.mintick)
+            if alBand and math.abs(close - c) <= alTol and math.abs(close[1] - c) > alTol
+                msg += nm + ": at the level. "
+            if alBreak and ((close > c + alTol and close[1] <= c + alTol and close[1] >= c - alTol) or (close < c - alTol and close[1] >= c - alTol and close[1] <= c + alTol))
+                msg += nm + ": broke " + (close > c ? "UP" : "DOWN") + ". "
+    if alFlip and not na(flipB) and side != nz(side[1]) and side != 0
+        msg += "Gamma Flip " + str.tostring(flipB, format.mintick) + ": closed " + (side == 1 ? "ABOVE (calmer, mean-reverting side)" : "BELOW (volatile, trending side)") + ". "
+    if msg != ""
+        alert("GEX " + syminfo.ticker + " " + str.tostring(close, format.mintick) + " — " + msg, alert.freq_once_per_bar_close)
+
+// ─────────────────────────────────────────────────────────────────── PANEL
+var table tb = table.new(position.top_right, 2, 7, bgcolor = color.new(#131722, 15), frame_color = #2A2E39, frame_width = 1)
+cell(int r, string k, string v, color c) =>
+    tb.cell(0, r, k, text_color = color.gray, text_size = size.tiny, text_halign = text.align_left)
+    tb.cell(1, r, v, text_color = c, text_size = size.tiny, text_halign = text.align_left)
+dist(float lvl) => na(lvl) ? "—" : str.tostring(lvl, format.mintick) + "  (" + (lvl >= close ? "+" : "") + str.tostring(lvl - close, "#") + ")"
+
+if showTbl and barstate.islast
+    float upC = na
+    string upT = ""
+    float dnC = na
+    string dnT = ""
+    if cur >= 0 and snB.get(cur) > snA.get(cur)
+        for i = snA.get(cur) to snB.get(cur) - 1
+            string t = lvT.get(i)
+            if shown(t, lvR.get(i))
+                float c = mapP(lvP.get(i))
+                if c > close and (na(upC) or c < upC)
+                    upC := c
+                    upT := tagOf(t, lvI.get(i), lvR.get(i))
+                if c < close and (na(dnC) or c > dnC)
+                    dnC := c
+                    dnT := tagOf(t, lvI.get(i), lvR.get(i))
+    float flipC = levelIn(cur, "F")
+    float ageH = cur >= 0 ? (timenow - snE.get(cur)) / 3600000.0 : na
+    float basisAgeH = na(lastBasisT) ? na : (timenow - lastBasisT) / 3600000.0
+    bool weekendData = cur >= 0 and snStat.get(cur) == "WEEKEND"
+    string status = nSnap == 0 ? "NO DATA — paste GEX_snapshots.txt" : not mapReady ? "NO OVERLAP with " + refSym : cur < 0 ? "no snapshot for this session" :
+         stale ? "STALE — made for an earlier session" : snDay.get(cur) > barDay(time) ? "OK — next session's snapshot" : "OK — this session"
+    color stC = nSnap == 0 or cur < 0 ? C_PUT : stale ? color.orange : C_CALL
+    string warn = (weekendData ? "weekend run (frozen quotes) · " : "") + (isRollWeek(timenow) ? "ROLL WEEK — check basis · " : "") +
+         (not na(rollT) and timenow - rollT < 3 * 86400000 ? "basis reset (roll) · " : "") +
+         (not na(basisAgeH) and basisAgeH > 80 ? "basis " + str.tostring(basisAgeH / 24, "#.#") + " days old · " : "")
+    int fSide = na(flipC) ? 0 : close > flipC ? 1 : -1
+    string regime = cur < 0 ? "—" : (snReg.get(cur) == "NEGATIVE" ? "NEGATIVE γ → trends" : "POSITIVE γ → mean-reverting") + "  (" + snGex.get(cur) + ")"
+    string mapInfo = mode == "None" ? "none" : mode == "Offset" ? "offset " + str.tostring(basisOff, "#.#") : "ratio " + str.tostring(ratio, "#.####")
+    cell(0, "Status", status + (cur >= 0 ? "  · " + snAsof.get(cur) + " (" + str.tostring(ageH, "#") + "h)" : ""), stC)
+    cell(1, "Regime", regime, cur < 0 ? color.gray : snReg.get(cur) == "NEGATIVE" ? C_PUT : C_CALL)
+    cell(2, "Gamma Flip", dist(flipC) + (fSide == 1 ? "  above" : fSide == -1 ? "  below" : ""), C_FLIP)
+    cell(3, "Next above", upT == "" ? "—" : upT + "  " + dist(upC), color.white)
+    cell(4, "Next below", dnT == "" ? "—" : dnT + "  " + dist(dnC), color.white)
+    cell(5, "Band · map", "±" + str.tostring(halfH, "#.##") + " · " + mapInfo, color.gray)
+    cell(6, "Warnings", warn == "" ? "none" : warn, warn == "" ? color.gray : color.orange)
