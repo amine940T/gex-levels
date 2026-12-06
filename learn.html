@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What is GEX? How gamma levels work on a chart · GEX Levels · By Amine</title>
+<meta name="description" content="Gamma exposure explained: why options dealers hedge, how GEX is computed, and how the Gamma Flip, Call/Put Walls, 0DTE, Γ and λ levels behave on a chart.">
+<meta name="theme-color" content="#050608">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#what">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="GEX Levels home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#2cf2ff" stroke-opacity=".35"/><path d="M11 23V9h11v3.2" fill="none" stroke="#2cf2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      GEX<b>/</b>LEVELS
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="opt" href="index.html#levels">Snapshots</a>
+      <a class="opt" href="index.html#pine">Pine Script</a>
+      <a href="learn.html" aria-current="page">What is GEX?</a>
+      <a class="nav-cta" href="index.html#levels">Today's levels</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow reveal">The guide</p>
+      <h1 class="reveal" style="--d:.05s">What GEX is, and how its levels move price.</h1>
+      <p class="reveal" style="--d:.1s">Options dealers don't bet on direction — they hedge. Gamma exposure tells you where that hedging is heaviest and which way it pushes. This page explains the idea, the maths, and how to read every level on your chart.</p>
+    </div>
+  </section>
+
+  <div class="wrap doc">
+    <nav class="toc" aria-label="On this page">
+      <a href="#what">What is GEX</a>
+      <a href="#hedging">Why dealers hedge</a>
+      <a href="#compute">How it's computed</a>
+      <a href="#levels">The levels</a>
+      <a href="#chart">Reading the chart</a>
+      <a href="#regime">Try it: the regime</a>
+      <a href="#limits">Data &amp; limits</a>
+    </nav>
+
+    <article>
+      <section class="chapter reveal" id="what">
+        <span class="kicker">01</span>
+        <h2>Gamma exposure in one sentence</h2>
+        <p><strong>GEX (gamma exposure)</strong> estimates how many dollars of the underlying market makers must buy or sell for every 1% move in price, because of the options they hold.</p>
+        <p>An option's <strong>delta</strong> is how much it moves with the underlying. <strong>Gamma</strong> is how fast that delta changes. When price moves, every dealer's delta drifts — and to stay neutral, they trade the index or its futures. Add that up across every strike and expiry and you get a map of where hedging flows are concentrated, and whether they will <em>dampen</em> or <em>amplify</em> the next move.</p>
+        <div class="callout">Large gamma sits at specific strikes. Those strikes are the prices where the market tends to stall, bounce, or break hard — the levels you see on the chart.</div>
+      </section>
+
+      <section class="chapter reveal" id="hedging">
+        <span class="kicker">02</span>
+        <h2>Why dealers' hedging moves price</h2>
+        <p>The usual assumption: customers buy puts for protection and sell calls for income, so dealers end up <strong>long calls and short puts</strong>. Which side dominates near the current price decides the market's behaviour.</p>
+        <div class="two">
+          <div class="card pos">
+            <h4><span class="k-call">●</span> Positive gamma (dealers long)</h4>
+            <p>Price rises → their delta grows → they <strong>sell</strong> to re-hedge. Price falls → they <strong>buy</strong>. Hedging leans against the move: ranges tighten, volatility drops, price is pulled toward big strikes.</p>
+          </div>
+          <div class="card neg">
+            <h4><span class="k-put">●</span> Negative gamma (dealers short)</h4>
+            <p>Price falls → they must <strong>sell more</strong>. Price rises → they <strong>buy more</strong>. Hedging chases the move: trends extend, gaps follow through, intraday ranges widen.</p>
+          </div>
+        </div>
+        <p>The price where the total switches from positive to negative is the <strong>Gamma Flip</strong> — the most important single number on the map.</p>
+      </section>
+
+      <section class="chapter reveal" id="compute">
+        <span class="kicker">03</span>
+        <h2>How the levels are computed</h2>
+        <p>For every option contract on NDX and QQQ (all expiries up to ~90 days):</p>
+        <div class="formula">GEX = Γ × Open Interest × 100 × S² × 1%<small>Γ from Black-Scholes using each contract's implied volatility; S = spot. Calls count as +, puts as − (dealers long calls, short puts). Result: dollars of hedging per 1% move.</small></div>
+        <ul>
+          <li><strong>Combining NDX and QQQ.</strong> QQQ strikes are rescaled into NDX points with the live NDX/QQQ ratio, so both chains add up on one price axis (25-point bins).</li>
+          <li><strong>The Gamma Flip</strong> is found by re-pricing the whole chain at hundreds of hypothetical prices (±10%) and taking the zero-crossing nearest spot.</li>
+          <li><strong>Futures.</strong> The indicator measures the NQ − NDX basis during cash hours and shifts every level onto your NQ / MNQ chart.</li>
+          <li><strong>Refresh.</strong> Open interest is published once a day (~06:30 ET); the levels are re-priced every hour during the session with the new spot and volatility.</li>
+        </ul>
+      </section>
+
+      <section class="chapter reveal" id="levels">
+        <span class="kicker">04</span>
+        <h2>Every level, and how it behaves</h2>
+        <div class="level-cards">
+          <div class="lcard"><div class="name k-flip">Gamma Flip<small>Blue · zone, not a line</small></div><div><p>Where net gamma crosses zero. <strong>Above it</strong> the market tends to mean-revert; <strong>below it</strong> moves can accelerate.</p><p>Use it as a regime switch rather than a bounce level — the reaction is in volatility, not necessarily direction.</p></div></div>
+          <div class="lcard"><div class="name k-call">Call Wall<small>Green · above price</small></div><div><p>The strike with the most call gamma above spot. Dealer selling into rallies often caps price near it.</p><p>A soft ceiling: in strong trends it can break, and then often becomes support.</p></div></div>
+          <div class="lcard"><div class="name k-put">Put Wall<small>Red · below price</small></div><div><p>The strike with the most put gamma below spot. Frequently a floor for the session — or the level where a sell-off speeds up once lost.</p><p>Watch the reaction: a hold is a long opportunity, a clean break is a warning.</p></div></div>
+          <div class="lcard"><div class="name" style="color:var(--flip)">0DTE Flip &amp; Walls<small>Dashed · today's expiry only</small></div><div><p>The same three levels computed only from options expiring today, weighted by open interest plus today's volume.</p><p>Most relevant intraday, on 1–15 minute charts. They expire at the close.</p></div></div>
+          <div class="lcard"><div class="name k-gamma">Γ-1 … Γ-10<small>Cyan · ranked gamma levels</small></div><div><p>The ten strikes with the largest absolute gamma (walls excluded), ranked 1 = strongest. Expect pauses, wicks and magnet-like pulls near them.</p></div></div>
+          <div class="lcard"><div class="name k-lambda">λ-1 … λ-5<small>Purple · second opinion</small></div><div><p>The same ranking computed from the NDX chain alone. QQQ dominates the combined numbers, so λ levels show what the index options say by themselves.</p></div></div>
+          <div class="lcard"><div class="name" style="color:var(--cyan)">[+] [++] [+++]<small>Confluence tiers</small></div><div><p>How many independent sources agree on the price: NDX-only, QQQ-only, today's expiry, and persistence over the last five sessions. Two sources = [+], three = [++], four = [+++].</p><p>More plus signs, more weight. A tag with no tier is still a level — just a less confirmed one.</p></div></div>
+        </div>
+      </section>
+
+      <section class="chapter reveal" id="chart">
+        <span class="kicker">05</span>
+        <h2>Reading the levels on a chart</h2>
+        <p>The indicator draws each level as a thin translucent band across the whole chart. Band height follows the chart's own volatility (ATR), so the bands stay thin on a 1-minute chart and on a 4-hour chart alike. Tags sit on the right; hover one for its exact price and GEX.</p>
+        <figure class="panel figure">
+          <svg id="mockChart" viewBox="0 0 900 460" role="img" aria-labelledby="mcT mcD"><title id="mcT">Example chart with GEX levels</title><desc id="mcD">A candlestick chart of an intraday session with thin bands for the Call Wall at the top, Gamma Flip in the middle, Γ levels, and the Put Wall at the bottom. Price bounces off the Put Wall, stalls at a Γ level and is capped below the Call Wall.</desc></svg>
+          <figcaption>Illustration. Price respects the Put Wall, pauses at Γ-2, reclaims the Gamma Flip, then stalls under the Call Wall.</figcaption>
+        </figure>
+        <h3>A simple way to use them</h3>
+        <ul>
+          <li><strong>Start with the regime.</strong> Above the Flip: fade extremes toward walls. Below it: respect momentum and expect wider ranges.</li>
+          <li><strong>Treat walls as zones.</strong> Look for a reaction (rejection wick, failed break) before acting, not a limit order on the exact price.</li>
+          <li><strong>Use Γ levels for targets and pauses</strong> between the walls; higher tiers deserve more attention.</li>
+          <li><strong>Match the timeframe.</strong> 0DTE levels for scalps on 1–15m; Flip, walls and Γ-1…5 on 30m–4h; walls and Γ on the daily.</li>
+        </ul>
+      </section>
+
+      <section class="chapter reveal" id="regime">
+        <span class="kicker">06</span>
+        <h2>Try it: move the price, watch the regime</h2>
+        <p>The curve is net GEX as a function of price. Where it is above zero, dealers dampen moves; below zero, they amplify them. Drag the slider to move spot.</p>
+        <figure class="panel figure">
+          <svg id="profile" viewBox="0 0 900 320" role="img" aria-labelledby="pfT"><title id="pfT">Net gamma exposure profile with movable spot price</title></svg>
+          <div class="slider-row">
+            <label for="spot">SPOT</label>
+            <input type="range" id="spot" min="0" max="1000" value="620" aria-describedby="readout">
+            <span class="readout" id="readout" aria-live="polite"></span>
+          </div>
+        </figure>
+      </section>
+
+      <section class="chapter reveal" id="limits">
+        <span class="kicker">07</span>
+        <h2>Data, delays and honest limits</h2>
+        <ul>
+          <li><strong>Delayed inputs.</strong> Public option quotes are ~15 minutes old and futures charts ~10 minutes on free plans. Open interest changes only once a day.</li>
+          <li><strong>Assumed positioning.</strong> Nobody sees dealers' real books. "Long calls, short puts" is a convention that can be wrong, especially for retail-heavy QQQ.</li>
+          <li><strong>No NQ futures options.</strong> CME options on NQ aren't in free data; the index and ETF chains are used as a proxy.</li>
+          <li><strong>Levels are context, not signals.</strong> Research supports the gamma <em>regime</em> best; individual walls are soft. Combine them with your own setup and risk management.</li>
+        </ul>
+        <div class="callout">Educational content only — not financial advice. Trading futures and options involves substantial risk of loss.</div>
+        <p style="margin-top:28px"><a class="btn btn-primary" href="index.html#levels">See today's levels</a></p>
+      </section>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>
+      <span class="signature"><span class="sig">By Amine</span></span>
+      <p>Educational tool, not financial advice. Data: public NDX &amp; QQQ option chains (delayed ~15 min, open interest once a day).</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="index.html#levels">Snapshots</a>
+      <a href="index.html#pine">Pine Script</a>
+      <a href="learn.html" aria-current="page">What is GEX?</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/js/learn.js" defer></script>
+</body>
+</html>
