@@ -19,6 +19,31 @@
     if (s < 86400 * 2) return `${Math.round(s / 3600)} h ago`;
     return `${Math.round(s / 86400)} days ago`;
   };
+  // a New York wall-clock time (today) shown in the visitor's own time zone
+  const nyLocal = (h, m) => {
+    const now = new Date();
+    const ny = new Date(now.toLocaleString("en-US", { timeZone: "America/New_York" }));
+    const offMs = now.getTime() - ny.getTime();             // local minus New York
+    const t = new Date(ny); t.setHours(h, m, 0, 0);
+    return new Date(t.getTime() + offMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  };
+  const nyHours = () => `${nyLocal(9, 30)}–${nyLocal(16, 0)} your time (09:30–16:00 New York)`;
+  function statusNote(d) {
+    switch (d.status) {
+      case "WAITING":
+        return `No valid levels yet. Options data only exists while New York is open, ${nyHours()}. ` +
+          `The first levels appear about 15 minutes after the open (≈ ${nyLocal(9, 45)} your time); this page loads them by itself.`;
+      case "CLOSE":
+        return `Levels from the last New York close${d.captured_et ? ` (data captured ${d.captured_et})` : ""}. ` +
+          `Options don't trade outside New York hours, so this is the newest data that exists — use it for Asia and London. ` +
+          `Live refreshes resume at ${nyLocal(9, 45)} your time.`;
+      case "SNAPSHOT":
+        return `Levels from the last saved New York data${d.captured_et ? ` (captured ${d.captured_et})` : ""}, re-priced to now. ` +
+          `Fresh data arrives once New York is open, ${nyHours()}.`;
+      default:
+        return "";
+    }
+  }
   const sessionLabel = (iso) => {
     const d = new Date(iso + "T12:00:00Z");
     return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
@@ -46,7 +71,11 @@
   function wireCopy(btn, getText, what) {
     btn.addEventListener("click", async () => {
       const text = getText();
-      if (!text) { toast("Still loading — try again in a second."); return; }
+      if (!text) {
+        toast(state.data && state.data.status === "WAITING" && what === "Snapshots"
+          ? "Nothing to copy yet — waiting for New York data." : "Still loading — try again in a second.");
+        return;
+      }
       const ok = await copyText(text);
       const span = btn.querySelector("span");
       if (ok) {
@@ -99,8 +128,12 @@
       return;
     }
     const ageH = (Date.now() - new Date(d.updated_utc).getTime()) / 3.6e6;
-    dot.className = "dot" + (state.error ? " err" : d.status === "WEEKEND" || ageH > 26 ? " stale" : "");
-    txt.textContent = `Updated ${ago(d.updated_utc)} · run ${d.asof}` + (state.error ? " · connection lost, retrying" : "");
+    const live = d.status === "DELAYED" || d.status === "OK" || d.status === "LIVE";
+    dot.className = "dot" + (state.error ? " err" : !live && d.status !== "CLOSE" || ageH > 26 ? " stale" : "");
+    const label = { DELAYED: "Live New York data (~15 min delay)", CLOSE: "Last New York close", SNAPSHOT: "Saved New York data" }[d.status];
+    txt.textContent = (d.status === "WAITING"
+      ? `Waiting for New York data · checked ${ago(d.updated_utc)}`
+      : `${label ? label + " · " : ""}updated ${ago(d.updated_utc)} · run ${d.asof}`) + (state.error ? " · connection lost, retrying" : "");
     const left = Math.max(0, CHECK_MS - (Date.now() - state.lastCheck));
     const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
     $("#nextCheck").textContent = `Auto refresh · next check ${m}:${String(s).padStart(2, "0")}`;
@@ -113,9 +146,27 @@
     const flip = d.levels.find((l) => l.type === "F");
     const neg = d.regime === "NEGATIVE";
 
-    $("#weekendNote").hidden = d.status !== "WEEKEND";
+    const note = statusNote(d);
+    $("#noteText").textContent = note;
+    $("#weekendNote").hidden = !note;
+    if (d.status === "WAITING" || !d.levels.length) {
+      $("#sSession").firstChild.textContent = "—";
+      $("#sAsof").textContent = "Waiting for New York";
+      $("#sRegime").firstChild.textContent = "—"; $("#sRegime").className = "";
+      $("#sRegimeTxt").textContent = "";
+      $("#sGex").firstChild.textContent = "—"; $("#sGex").className = "";
+      $("#sSpot").firstChild.textContent = "—";
+      $("#sFlipDist").textContent = "";
+      $("#sCount").firstChild.textContent = "0";
+      $("#sSnaps").textContent = "No snapshot yet";
+      $("#snapPre").textContent = "No valid snapshot yet — it appears here once New York opens.";
+      $("#pasteInfo").textContent = "Nothing to paste yet.";
+      $("#rows").innerHTML = `<tr><td colspan="5" style="color:var(--dim)">Waiting for the first New York data of the day.</td></tr>`;
+      $("#ladder").innerHTML = "";
+      return;
+    }
     $("#sSession").firstChild.textContent = sessionLabel(d.session);
-    $("#sAsof").textContent = `Run ${d.asof}`;
+    $("#sAsof").textContent = d.captured_et ? `Data ${d.captured_et}` : `Run ${d.asof}`;
     const reg = $("#sRegime");
     reg.firstChild.textContent = neg ? "Negative γ" : "Positive γ";
     reg.className = neg ? "neg" : "pos";
