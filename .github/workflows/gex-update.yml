@@ -1,0 +1,80 @@
+# GEX website - automatic update in the cloud (no PC needed).
+# Runs the same pipeline as the PC (pipeline/cloud_run.py) and commits data/latest.json + data/snapshots.txt.
+# New York snapshots and history are kept between runs on the "gex-state" branch.
+# Stop it: Actions -> "GEX update" -> ... -> Disable workflow.   Run it now: Actions -> "GEX update" -> Run workflow.
+name: GEX update
+
+on:
+  schedule:
+    # times are UTC. New York session = 14:30-21:00 UTC in winter (EST), 13:30-20:00 UTC in summer (EDT);
+    # run.py itself decides live vs. saved New York data, so extra runs are harmless.
+    - cron: "5 12 * * 1-5"      # new day: 07:05 EST / 08:05 EDT  (fresh open interest, new 0DTE expiry)
+    - cron: "45 13-20 * * 1-5"  # hourly during the session (:45 so quotes have settled)
+    - cron: "20 21 * * 1-5"     # after the close: 16:20 EST / 17:20 EDT  -> levels for Asia / London
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gex-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+
+      - run: pip install -r pipeline/requirements.txt
+
+      - name: Restore saved New York snapshots (gex-state branch)
+        run: |
+          mkdir -p "$RUNNER_TEMP/state"
+          if git ls-remote --exit-code --heads origin gex-state >/dev/null; then
+            git fetch --depth 1 origin gex-state
+            git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/state"
+            echo "state restored:"; ls -R "$RUNNER_TEMP/state" | head -40
+          else
+            echo "no saved state yet (first run)"
+          fi
+
+      - name: Compute GEX levels
+        run: python pipeline/cloud_run.py --state "$RUNNER_TEMP/state" --site "$GITHUB_WORKSPACE"
+
+      - name: Save New York snapshots (gex-state branch)
+        run: |
+          cd "$RUNNER_TEMP/state"
+          git init -q -b gex-state
+          git config user.name "gex-bot"; git config user.email "gex-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "GEX state $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gex-state
+
+      - name: Publish website data
+        run: |
+          git config user.name "gex-bot"; git config user.email "gex-bot@users.noreply.github.com"
+          git add data/latest.json data/snapshots.txt
+          if git diff --cached --quiet; then echo "website data unchanged"; exit 0; fi
+          git commit -q -m "GEX data $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do
+            git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && { echo "published"; exit 0; }
+            sleep 5
+          done
+          echo "push failed"; exit 1
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "### GEX update" >> "$GITHUB_STEP_SUMMARY"
+          tail -n 5 "$RUNNER_TEMP/state/gex_history/cloud_log.txt" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          python -c "import json;d=json.load(open('data/latest.json'));print(f\"\nstatus **{d['status']}** · {len(d['levels'])} levels · run {d.get('asof')}\")" >> "$GITHUB_STEP_SUMMARY" || true
