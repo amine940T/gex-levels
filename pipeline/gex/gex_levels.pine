@@ -1,0 +1,296 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0
+//@version=6
+indicator("GEX Levels [TradingStrat]", "GEX Levels", overlay = true, max_boxes_count = 100)
+
+// ════════════════════════════════════════════════════════════════════ INPUTS
+grpD      = "Data"
+levelsTxt = input.text_area("", "Levels (paste the string printed by run.py)", group = grpD)
+refSym    = input.symbol("NASDAQ:NDX", "Levels are priced in", group = grpD,
+     tooltip = "The instrument the levels were computed in. NASDAQ (NDX+QQQ) and NDX levels -> NASDAQ:NDX. QQQ levels -> NASDAQ:QQQ.")
+mapMode   = input.string("Auto", "Map levels to this chart", options = ["Auto", "None", "Offset (futures/CFD)", "Ratio (ETF)"], group = grpD,
+     tooltip = "Auto: same symbol -> none; price within 10% of reference (NQ, NAS100 CFD) -> live point offset; otherwise (QQQ) -> live price ratio.")
+manualOff = input.float(0.0, "Extra manual offset (points)", group = grpD)
+basisTfIn = input.string("Auto", "Basis sample timeframe", options = ["Auto", "1", "5", "15", "60"], group = grpD,
+     tooltip = "Offset/ratio is measured only on bars where the chart symbol and the reference share the exact same timestamp (median of the last N matches). Auto: chart TF up to 5m, 5m up to Daily, 60m above.")
+basisN    = input.int(12, "Basis samples (median of last N)", minval = 1, maxval = 60, group = grpD)
+
+grpS     = "Style (adapts to timeframe)"
+zoneMode = input.string("Auto (ATR)", "Zone width", options = ["Auto (ATR)", "Percent", "Points"], group = grpS,
+     tooltip = "Auto: half-width = ATR(14) of the current timeframe x factor, so zones are thin on 1m and wider on 4H/D.")
+zoneK    = input.float(0.12, "ATR factor", step = 0.01, minval = 0.01, group = grpS)
+zonePct  = input.float(0.035, "Half-width % (Percent mode)", step = 0.005, group = grpS)
+zonePts  = input.float(8.0, "Half-width points (Points mode)", group = grpS)
+anchorIn = input.string("Auto", "Draw from", options = ["Auto", "Sessions back", "Bars back"], group = grpS,
+     tooltip = "Auto: <=5m today's session, <=15m 2 sessions, <=1H 5 sessions, <=4H 10 sessions, D 20 bars, W 10 bars, M 6 bars.")
+nSess    = input.int(1, "Sessions back", minval = 1, maxval = 30, group = grpS)
+nBarsBk  = input.int(100, "Bars back", minval = 1, maxval = 4900, group = grpS)
+extendIn = input.int(0, "Extend right (bars, 0 = auto)", minval = 0, maxval = 400, group = grpS)
+txtSzIn  = input.string("Auto", "Label size", options = ["Auto", "tiny", "small", "normal"], group = grpS)
+showPx   = input.bool(true, "Show price in label", group = grpS)
+autoVis  = input.bool(true, "Hide levels that don't fit the timeframe", group = grpS,
+     tooltip = "Front-expiry (0DTE) levels only on <=1H; GEX nodes only on <=4H; on W/M only Flip and Walls.")
+
+grpV    = "Show"
+showF   = input.bool(true, "Gamma Flip", group = grpV)
+showF0  = input.bool(true, "Front-expiry Flip", group = grpV)
+showW   = input.bool(true, "Call/Put Walls", group = grpV)
+showW0  = input.bool(true, "Front-expiry Walls", group = grpV)
+showN   = input.bool(true, "GEX nodes", group = grpV)
+showTbl = input.bool(true, "Info panel", group = grpV)
+
+grpC = "Colors"
+cF   = input.color(#2962FF, "Flip", group = grpC)
+cF0  = input.color(#7E57C2, "Front flip", group = grpC)
+cCW  = input.color(#26A69A, "Call wall", group = grpC)
+cPW  = input.color(#EF5350, "Put wall", group = grpC)
+cNp  = input.color(#4DB6AC, "Node +", group = grpC)
+cNm  = input.color(#FFA726, "Node -", group = grpC)
+fillT = input.int(82, "Zone transparency", minval = 0, maxval = 100, group = grpC)
+
+// ════════════════════════════════════════════════════════════════════ PARSE (once)
+var array<float>  lvP = array.new<float>()
+var array<string> lvL = array.new<string>()
+var array<string> lvT = array.new<string>()
+var string metaName  = ""
+var string metaAsof  = ""
+var string metaGex   = ""
+var string metaReg   = ""
+var string metaSrc   = "?"
+var string metaStat  = "?"
+var int    metaEpoch = na
+var float  flipRaw   = na
+var float  flip0Raw  = na
+
+if barstate.isfirst
+    string s = str.replace_all(str.replace_all(levelsTxt, "\n", ";"), "\r", "")
+    for tok in str.split(s, ";")
+        array<string> f = str.split(tok, "|")
+        if f.size() >= 8 and str.contains(f.get(0), "META")
+            // META|name|asof|epoch_ms|netGEX|regime|source|status
+            metaName  := f.get(1)
+            metaAsof  := f.get(2)
+            metaEpoch := int(str.tonumber(f.get(3)))
+            metaGex   := f.get(4)
+            metaReg   := f.get(5)
+            metaSrc   := f.get(6)
+            metaStat  := f.get(7)
+        else if f.size() >= 5 and str.contains(f.get(0), "META")
+            // older format without epoch/source/status
+            metaName := f.get(1)
+            metaAsof := f.get(2)
+            metaGex  := f.get(3)
+            metaReg  := f.get(4)
+        else if f.size() >= 3
+            float p = str.tonumber(f.get(0))
+            if not na(p)
+                lvP.push(p)
+                lvL.push(f.get(1))
+                lvT.push(f.get(2))
+                if f.get(2) == "F"
+                    flipRaw := p
+                if f.get(2) == "F0"
+                    flip0Raw := p
+
+// ════════════════════════════════════════════════════════════════════ MAP TO CHART
+// Pair chart and reference on IDENTICAL intraday timestamps only. Different sessions
+// (CFD 18:00-17:00, futures 23h, index 09:30-16:00) make same-bar daily pairing wrong.
+// ── timeframe profile
+int  tfSec   = timeframe.in_seconds()
+bool isScalp = tfSec <= 300               // <= 5m
+bool isIntra = tfSec <= 3600              // <= 1H
+bool isSwing = tfSec <= 14400             // <= 4H
+
+string basisTf = basisTfIn != "Auto" ? basisTfIn : tfSec <= 300 ? timeframe.period : tfSec <= 86400 ? "5" : "60"
+string ltf = tfSec <= timeframe.in_seconds(basisTf) ? timeframe.period : basisTf
+[rT, rC] = request.security_lower_tf(refSym, ltf, [time, close], ignore_invalid_symbol = true)
+[cT, cC] = request.security_lower_tf(syminfo.tickerid, ltf, [time, close])
+
+var array<float> offS = array.new<float>()   // rolling matched samples (oldest first)
+var array<float> ratS = array.new<float>()
+if rT.size() > 0 and cT.size() > 0
+    int j = 0
+    int k = 0
+    while j < cT.size() and k < rT.size()
+        int t1 = cT.get(j)
+        int t2 = rT.get(k)
+        if t1 == t2
+            float rc = rC.get(k)
+            if rc > 0
+                offS.push(cC.get(j) - rc)
+                ratS.push(cC.get(j) / rc)
+            j += 1
+            k += 1
+        else if t1 < t2
+            j += 1
+        else
+            k += 1
+    while offS.size() > basisN
+        offS.shift()
+        ratS.shift()
+
+float basisOff = offS.size() > 0 ? offS.median() : na
+float ratio    = ratS.size() > 0 ? ratS.median() : na
+
+bool   sameSym = ticker.standard(syminfo.tickerid) == ticker.standard(refSym)
+string mode = mapMode == "None" ? "None" : str.contains(mapMode, "Offset") ? "Offset" : str.contains(mapMode, "Ratio") ? "Ratio" :
+     sameSym ? "None" : (not na(ratio) and ratio > 0.9 and ratio < 1.1) ? "Offset" : "Ratio"
+
+mapP(float p) =>
+    float m = switch mode
+        "Offset" => na(basisOff) ? p : p + basisOff
+        "Ratio"  => na(ratio)  ? p : p * ratio
+        => p
+    m + manualOff
+
+typeColor(string t) =>
+    switch t
+        "F"   => cF
+        "F0"  => cF0
+        "CW"  => cCW
+        "CW0" => cCW
+        "PW"  => cPW
+        "PW0" => cPW
+        "N+"  => cNp
+        => cNm
+
+typeVisible(string t) =>
+    bool front = t == "F0" or t == "CW0" or t == "PW0"
+    bool node  = t == "N+" or t == "N-"
+    bool tfOk  = not autoVis or (front ? isIntra : node ? isSwing : true)
+    bool user  = switch t
+        "F"   => showF
+        "F0"  => showF0
+        "CW"  => showW
+        "PW"  => showW
+        "CW0" => showW0
+        "PW0" => showW0
+        => showN
+    user and tfOk
+
+// ════════════════════════════════════════════════════════════════════ STALENESS
+// Session a snapshot belongs to: same day if taken before 16:00 ET on a weekday,
+// otherwise the next weekday (weekend / after-close runs prepare the next session).
+NYTZ = "America/New_York"
+dayKey(int t) => year(t, NYTZ) * 10000 + month(t, NYTZ) * 100 + dayofmonth(t, NYTZ)
+isWeekend(int t) => dayofweek(t, NYTZ) == dayofweek.saturday or dayofweek(t, NYTZ) == dayofweek.sunday
+
+sessionsBehind(int snap) =>
+    int d = snap
+    if hour(snap, NYTZ) >= 16
+        d += 86400000
+    while isWeekend(d)
+        d += 86400000
+    int todayKey = dayKey(timenow)
+    int n = 0
+    int guard = 0
+    while dayKey(d) < todayKey and guard < 60
+        d += 86400000
+        guard += 1
+        if not isWeekend(d)
+            n += 1
+    n
+
+// ════════════════════════════════════════════════════════════════════ DRAW (last bar)
+var array<box> boxes = array.new<box>()
+var table tbl = table.new(position.top_right, 2, 8, bgcolor = color.new(#131722, 10), border_width = 0, frame_color = #2A2E39, frame_width = 1)
+
+string txtSz = txtSzIn != "Auto" ? txtSzIn : isIntra ? "small" : "tiny"
+sz = txtSz == "tiny" ? size.tiny : txtSz == "normal" ? size.normal : size.small
+
+// session starts (bar_index of the first bar of each trading day) for intraday anchoring
+var array<int> dayStarts = array.new<int>()
+bool newDay = timeframe.change("D")
+if timeframe.isintraday and (barstate.isfirst or newDay)
+    dayStarts.push(bar_index)
+    if dayStarts.size() > 40
+        dayStarts.shift()
+
+float atr = ta.atr(14)
+
+// left anchor (bar_index), adapted to the timeframe
+leftAnchor() =>
+    int autoSess = tfSec <= 300 ? 1 : tfSec <= 900 ? 2 : tfSec <= 3600 ? 5 : 10
+    int autoBars = tfSec <= 86400 ? 20 : tfSec <= 604800 ? 10 : 6
+    int res = na
+    if anchorIn == "Bars back"
+        res := bar_index - nBarsBk
+    else if timeframe.isintraday and dayStarts.size() > 0
+        int s = anchorIn == "Sessions back" ? nSess : autoSess
+        res := dayStarts.get(math.max(0, dayStarts.size() - s))
+    else
+        res := bar_index - (anchorIn == "Sessions back" ? nSess : autoBars)
+    math.max(0, res)
+
+if barstate.islast
+    for b in boxes
+        b.delete()
+    boxes.clear()
+    int left   = leftAnchor()
+    int extR   = extendIn > 0 ? extendIn : isScalp ? 40 : isIntra ? 20 : isSwing ? 12 : 6
+    int n = lvP.size()
+    if n > 0
+        for i = 0 to n - 1
+            string t = lvT.get(i)
+            if typeVisible(t)
+                float p  = mapP(lvP.get(i))
+                float hw = zoneMode == "Percent" ? p * zonePct / 100 : zoneMode == "Points" ? zonePts :
+                     math.max(p * 0.00005, math.min(p * 0.004, nz(atr, p * 0.0005) * zoneK))
+                color c  = typeColor(t)
+                bool  major = t == "F" or t == "F0" or t == "CW" or t == "PW"
+                string txt = lvL.get(i) + (showPx ? "  |  " + str.tostring(p, format.mintick) : "")
+                boxes.push(box.new(left, p + hw, bar_index + extR, p - hw,
+                     border_color = color.new(c, major ? 30 : 55), border_width = 1,
+                     bgcolor = color.new(c, major ? fillT : math.min(100, fillT + 8)),
+                     text = txt, text_size = sz, text_color = color.new(c, 0),
+                     text_halign = text.align_right, text_valign = text.align_center))
+
+    if showTbl
+        float fm = na(flipRaw) ? na : mapP(flipRaw)
+        string rel = na(fm) ? "–" : (close >= fm ? "ABOVE flip " : "BELOW flip ") + str.tostring((close / fm - 1) * 100, "#.##") + "%"
+        color  rc = metaReg == "POSITIVE" ? cCW : cPW
+        string mapInfo = mode == "None" ? "none (same symbol)" : offS.size() == 0 ? "NO OVERLAP - set mode/offset manually" : mode == "Offset" ? "offset " + str.tostring(basisOff, "#.##") + " pts (median n=" + str.tostring(offS.size()) + ")" : "ratio " + str.tostring(ratio, "#.#####") + " (n=" + str.tostring(ratS.size()) + ")"
+        table.cell(tbl, 0, 0, "GEX", text_color = color.gray, text_size = size.small)
+        table.cell(tbl, 1, 0, metaName == "" ? "NO LEVELS: Settings > Inputs > Levels" : metaName, text_color = color.white, text_size = size.small)
+        table.cell(tbl, 0, 1, "Net GEX", text_color = color.gray, text_size = size.small)
+        table.cell(tbl, 1, 1, metaGex + " / 1%", text_color = rc, text_size = size.small)
+        table.cell(tbl, 0, 2, "Regime", text_color = color.gray, text_size = size.small)
+        table.cell(tbl, 1, 2, metaReg == "POSITIVE" ? "Positive γ (mean-revert)" : metaReg == "" ? "–" : "Negative γ (trend/vol)", text_color = rc, text_size = size.small)
+        table.cell(tbl, 0, 3, "Price", text_color = color.gray, text_size = size.small)
+        table.cell(tbl, 1, 3, rel, text_color = na(fm) ? color.gray : close >= fm ? cCW : cPW, text_size = size.small)
+        table.cell(tbl, 0, 4, "Mapping", text_color = color.gray, text_size = size.small)
+        table.cell(tbl, 1, 4, mapInfo, text_color = color.gray, text_size = size.tiny)
+        table.cell(tbl, 0, 5, "Data", text_color = color.gray, text_size = size.small)
+        table.cell(tbl, 1, 5, metaAsof, text_color = color.gray, text_size = size.tiny)
+        // source / status
+        color stc = metaStat == "OK" ? cCW : metaStat == "DELAYED" ? color.orange : metaStat == "CLOSE" ? color.aqua : metaStat == "SNAPSHOT" ? color.orange : metaStat == "RESEARCH" ? color.gray : cPW
+        table.cell(tbl, 0, 6, "Source", text_color = color.gray, text_size = size.small)
+        table.cell(tbl, 1, 6, metaSrc + " · " + metaStat, text_color = stc, text_size = size.small)
+        // age / staleness
+        string ageTxt = "unknown (old format)"
+        color  agec   = color.gray
+        if not na(metaEpoch)
+            float hrs = (timenow - metaEpoch) / 3600000.0
+            int   sb  = sessionsBehind(metaEpoch)
+            ageTxt := str.tostring(hrs, "#.#") + "h old" + (sb == 0 ? " · current session" : sb == 1 ? " · STALE: previous session" : " · STALE: " + str.tostring(sb) + " sessions old")
+            agec   := sb == 0 ? cCW : sb == 1 ? color.orange : cPW
+            if metaStat == "CLOSE" and sb <= 1
+                // levels from the last New York close: the newest data that exists before New York opens
+                ageTxt := str.tostring(hrs, "#.#") + "h old · last NY close (newest available)"
+                agec   := color.aqua
+        table.cell(tbl, 0, 7, "Age", text_color = color.gray, text_size = size.small)
+        table.cell(tbl, 1, 7, ageTxt, text_color = agec, text_size = size.small)
+
+// ════════════════════════════════════════════════════════════════════ ALERTS
+float flipNow  = na(flipRaw)  ? na : mapP(flipRaw)
+float flip0Now = na(flip0Raw) ? na : mapP(flip0Raw)
+crossedAny = false
+if lvP.size() > 0
+    for i = 0 to lvP.size() - 1
+        float p = mapP(lvP.get(i))
+        if (close[1] < p and close >= p) or (close[1] > p and close <= p)
+            crossedAny := true
+
+alertcondition(ta.crossover(close, flipNow),   "Crossed ABOVE Gamma Flip", "Price crossed above the Gamma Flip ({{close}})")
+alertcondition(ta.crossunder(close, flipNow),  "Crossed BELOW Gamma Flip", "Price crossed below the Gamma Flip ({{close}})")
+alertcondition(ta.cross(close, flip0Now),      "Crossed front-expiry Flip", "Price crossed the front-expiry Gamma Flip ({{close}})")
+alertcondition(crossedAny,                     "Crossed any GEX level", "Price crossed a GEX level ({{close}})")
