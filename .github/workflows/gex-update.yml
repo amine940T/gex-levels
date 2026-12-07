@@ -12,6 +12,11 @@ on:
     - cron: "45 13-20 * * 1-5"  # hourly during the session (:45 so quotes have settled)
     - cron: "20 21 * * 1-5"     # after the close: 16:20 EST / 17:20 EDT  -> levels for Asia / London
   workflow_dispatch:
+  push:                         # also re-run right after the pipeline code is updated
+    branches: [main]
+    paths:
+      - "pipeline/**"
+      - ".github/workflows/gex-update.yml"
 
 permissions:
   contents: write
