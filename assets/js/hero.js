@@ -41,6 +41,7 @@ async function loadBumps() {
     const d = await r.json();
     const spot = d.spot_ndx;
     const lv = d.levels.filter((l) => !l.front);
+    if (!lv.length) throw new Error("no levels yet");   // waiting for New York data: use the demo landscape
     const prices = lv.map((l) => l.price).concat(spot ? [spot] : []);
     const lo = Math.min(...prices), hi = Math.max(...prices);
     const mid = (lo + hi) / 2, half = Math.max((hi - lo) / 2, 1);
