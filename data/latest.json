@@ -1,14 +1,14 @@
 {
- "updated_utc": "2026-12-07T15:03:43+00:00",
- "asof": "2026-12-07 10:03 ET",
- "asof_epoch_ms": 1796655816342,
- "session": "2026-12-07",
+ "updated_utc": "2026-12-08T00:13:45+00:00",
+ "asof": "2026-12-07 19:13 ET",
+ "asof_epoch_ms": 1796688823524,
+ "session": "2026-12-08",
  "captured_et": "Mon 2026-12-07 10:03 ET",
  "name": "NDX+QQQ suite",
- "total_gex": "-5.77B",
+ "total_gex": "-4.53B",
  "regime": "NEGATIVE",
  "source": "YAHOO",
- "status": "DELAYED",
+ "status": "SNAPSHOT",
  "spot_ndx": 26553.28,
  "levels": [
   {
@@ -21,7 +21,16 @@
    "front": false
   },
   {
-   "price": 27155.23,
+   "price": 27400.0,
+   "type": "CW0",
+   "info": "0DTE",
+   "tier": 0,
+   "tag": "Call Wall 0DTE",
+   "kind": "call",
+   "front": true
+  },
+  {
+   "price": 27246.34,
    "type": "F",
    "info": "",
    "tier": 0,
@@ -39,36 +48,27 @@
    "front": false
   },
   {
-   "price": 26700.0,
-   "type": "CW0",
+   "price": 26871.66,
+   "type": "F0",
    "info": "0DTE",
-   "tier": 1,
-   "tag": "Call Wall 0DTE [+]",
-   "kind": "call",
+   "tier": 0,
+   "tag": "Gamma Flip 0DTE",
+   "kind": "flip",
    "front": true
   },
   {
    "price": 26700.0,
    "type": "G1",
-   "info": "-0.75B",
-   "tier": 1,
-   "tag": "Γ-1 [+]",
+   "info": "-0.64B",
+   "tier": 0,
+   "tag": "Γ-1",
    "kind": "gamma",
    "front": false
   },
   {
-   "price": 26678.48,
-   "type": "F0",
-   "info": "0DTE",
-   "tier": 1,
-   "tag": "Gamma Flip 0DTE [+]",
-   "kind": "flip",
-   "front": true
-  },
-  {
    "price": 26500.0,
    "type": "PW",
-   "info": "-0.50B",
+   "info": "-0.43B",
    "tier": 1,
    "tag": "Put Wall [+]",
    "kind": "put",
@@ -85,21 +85,21 @@
   },
   {
    "price": 26275.0,
-   "type": "G3",
-   "info": "-0.51B",
+   "type": "G4",
+   "info": "-0.43B",
    "tier": 1,
-   "tag": "Γ-3 [+]",
+   "tag": "Γ-4 [+]",
    "kind": "gamma",
    "front": false
   },
   {
    "price": 26200.0,
-   "type": "G7",
-   "info": "-0.34B",
+   "type": "G10",
+   "info": "-0.30B",
    "tier": 0,
-   "tag": "Γ-7",
+   "tag": "Γ-10",
    "kind": "gamma",
-   "front": false
+   "front": true
   },
   {
    "price": 26200.0,
@@ -112,64 +112,64 @@
   },
   {
    "price": 26075.0,
-   "type": "G5",
-   "info": "-0.42B",
+   "type": "G6",
+   "info": "-0.39B",
    "tier": 0,
-   "tag": "Γ-5",
+   "tag": "Γ-6",
    "kind": "gamma",
    "front": false
   },
   {
    "price": 26000.0,
-   "type": "G10",
-   "info": "-0.33B",
-   "tier": 0,
-   "tag": "Γ-10",
-   "kind": "gamma",
-   "front": true
-  },
-  {
-   "price": 25875.0,
-   "type": "G6",
-   "info": "-0.40B",
-   "tier": 1,
-   "tag": "Γ-6 [+]",
-   "kind": "gamma",
-   "front": false
-  },
-  {
-   "price": 25850.0,
-   "type": "G2",
-   "info": "+0.56B",
-   "tier": 1,
-   "tag": "Γ-2 [+]",
-   "kind": "gamma",
-   "front": false
-  },
-  {
-   "price": 25850.0,
-   "type": "L1",
-   "info": "+0.56B",
-   "tier": 1,
-   "tag": "λ-1 [+]",
-   "kind": "lambda",
-   "front": false
-  },
-  {
-   "price": 25675.0,
    "type": "G9",
-   "info": "-0.33B",
+   "info": "-0.30B",
    "tier": 0,
    "tag": "Γ-9",
    "kind": "gamma",
    "front": false
   },
   {
+   "price": 25875.0,
+   "type": "G5",
+   "info": "-0.40B",
+   "tier": 2,
+   "tag": "Γ-5 [++]",
+   "kind": "gamma",
+   "front": false
+  },
+  {
+   "price": 25850.0,
+   "type": "G2",
+   "info": "+0.57B",
+   "tier": 2,
+   "tag": "Γ-2 [++]",
+   "kind": "gamma",
+   "front": false
+  },
+  {
+   "price": 25850.0,
+   "type": "L1",
+   "info": "+0.57B",
+   "tier": 2,
+   "tag": "λ-1 [++]",
+   "kind": "lambda",
+   "front": false
+  },
+  {
+   "price": 25675.0,
+   "type": "G8",
+   "info": "-0.32B",
+   "tier": 0,
+   "tag": "Γ-8",
+   "kind": "gamma",
+   "front": false
+  },
+  {
    "price": 25475.0,
-   "type": "G4",
+   "type": "G3",
    "info": "-0.47B",
    "tier": 0,
-   "tag": "Γ-4",
+   "tag": "Γ-3",
    "kind": "gamma",
    "front": false
   },
@@ -193,14 +193,14 @@
   },
   {
    "price": 24650.0,
-   "type": "G8",
+   "type": "G7",
    "info": "-0.33B",
    "tier": 0,
-   "tag": "Γ-8",
+   "tag": "Γ-7",
    "kind": "gamma",
    "front": false
   }
  ],
- "snapshots": 2,
- "paste_chars": 766
+ "snapshots": 3,
+ "paste_chars": 1281
 }
