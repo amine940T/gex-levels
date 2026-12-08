@@ -22,15 +22,15 @@ on:
 
 permissions:
   contents: write
-
-concurrency:
-  group: gex-update
-  cancel-in-progress: false
+  actions: write   # lets the "chain" job start the next run itself
 
 jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    concurrency:
+      group: gex-update
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -85,3 +85,41 @@ jobs:
           echo "### GEX update" >> "$GITHUB_STEP_SUMMARY"
           tail -n 5 "$RUNNER_TEMP/state/gex_history/cloud_log.txt" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
           python -c "import json;d=json.load(open('data/latest.json'));print(f\"\nstatus **{d['status']}** · {len(d['levels'])} levels · run {d.get('asof')}\")" >> "$GITHUB_STEP_SUMMARY" || true
+
+  # GitHub's own cron scheduler did not fire for this repo (2026-12-07/08), so every run starts the next one:
+  # wait until the next slot, then dispatch this workflow again. Only one waiting chain exists at a time:
+  # a newer chain job cancels the older one (cancel-in-progress). The crons above stay as a backup restart.
+  chain:
+    needs: update
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    concurrency:
+      group: gex-chain
+      cancel-in-progress: true
+    steps:
+      - name: Wait for the next slot
+        run: |
+          python3 - <<'EOF'
+          import time
+          from datetime import datetime, timedelta, timezone
+          now = datetime.now(timezone.utc)
+          slots = [(12, 7)] + [(h, m) for h in range(13, 21) for m in (17, 47)] + [(21, 13), (21, 43)]
+          nxt = None
+          for d in range(0, 8):
+              day = (now + timedelta(days=d)).date()
+              if day.weekday() >= 5:
+                  continue
+              for h, m in slots:
+                  t = datetime(day.year, day.month, day.day, h, m, tzinfo=timezone.utc)
+                  if t > now + timedelta(minutes=3):
+                      nxt = t; break
+              if nxt: break
+          wait = min((nxt - now).total_seconds(), 5 * 3600 + 20 * 60)
+          print(f"now {now:%a %H:%M} UTC, next slot {nxt:%a %H:%M} UTC, sleeping {wait/60:.0f} min")
+          time.sleep(max(wait, 0))
+          EOF
+      - name: Start the next run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run gex-update.yml --repo "${{ github.repository }}" --ref main
