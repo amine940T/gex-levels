@@ -10,7 +10,10 @@
 //         λ-1…λ-5   ranked levels of the NDX-only chain (our stand-in for "Secondary Levels")
 //         [+] [++] [+++] = 2 / 3 / 4 independent sources agree (NDX, QQQ, front expiry,
 //         3-of-5-session persistence). GEX Suite's own formulas are not public: this is a replica.
-//  LOOK   Thin translucent bands across the whole chart, height = k × ATR(100) of THIS
+//  DAY    Levels are drawn only from the start of the session they belong to (not across the whole
+//         chart); past days show their own levels with "Past days as thin lines". Style → "Draw current
+//         levels from" = "Whole chart" restores the old full-width look.
+//  LOOK   Thin translucent bands, height = k × ATR(100) of THIS
 //         timeframe, so they stay thin on 1m and on 4h. Small right-hand tags, nearby
 //         levels merged into one tag; price / GEX / NDX strike in the tooltip.
 //  TF     Auto level set: ≤15m everything · 30m–4h core + 0DTE + Γ-1…5 + λ-1…3 · ≥1D core + Γ.
@@ -45,6 +48,8 @@ const string G3 = "Style"
 float bandK    = input.float(0.07, "Band half-height × ATR(100) of this timeframe", minval = 0, step = 0.01, group = G3)
 int   minTicks = input.int(2, "Band minimum (ticks)", minval = 0, group = G3)
 int   fillT    = input.int(85, "Band transparency", minval = 0, maxval = 100, group = G3)
+string drawFrom = input.string("This session", "Draw current levels from", options = ["This session", "Whole chart"], group = G3,
+     tooltip = "This session: the levels start at the first bar of the session they were made for and run to the right, so a new day's levels never paint over earlier days.\nWhole chart: old look, lines across the entire chart.")
 bool  ctrLine  = input.bool(true, "Centre line", group = G3)
 string lblSz   = input.string("Small", "Tag size", options = ["Tiny", "Small", "Normal"], group = G3)
 int   lblOff   = input.int(3, "Tag distance (bars right of the last bar)", minval = 0, maxval = 50, group = G3)
@@ -264,6 +269,17 @@ bool stale = cur >= 0 and snDay.get(cur) < barDay(time)
 if stale and not useNewest
     cur := -1
 
+// where the current levels start: first bar of the session the newest snapshot was made for
+// (fallback: first bar after the snapshot was taken, e.g. a close snapshot before the next session opens)
+int newest = nSnap > 0 ? ord.get(nSnap - 1) : -1
+var int sessStartT = na
+var int capStartT  = na
+if newest >= 0
+    if na(sessStartT) and barDay(time) >= snDay.get(newest)
+        sessStartT := time
+    if na(capStartT) and time >= snE.get(newest)
+        capStartT := time
+
 levelIn(int sn, string typ) =>
     float v = na
     if sn >= 0 and snB.get(sn) > snA.get(sn)
@@ -289,6 +305,9 @@ if barstate.islast
     lns.clear()
     lbs.clear()
     if cur >= 0 and snB.get(cur) > snA.get(cur)
+        bool   wholeChart = drawFrom == "Whole chart"
+        int    x1  = wholeChart ? time - tfMs : nz(sessStartT, nz(capStartT, time))
+        string ext = wholeChart ? extend.both : extend.right
         array<float>  iP   = array.new<float>()
         array<string> iTag = array.new<string>()
         array<string> iTip = array.new<string>()
@@ -307,10 +326,10 @@ if barstate.islast
                     if math.abs(p - c) < halfH
                         dup := true
                 if not dup
-                    bxs.push(box.new(time - tfMs, c + halfH, time, c - halfH, xloc = xloc.bar_time, extend = extend.both,
+                    bxs.push(box.new(x1, c + halfH, time, c - halfH, xloc = xloc.bar_time, extend = ext,
                          border_color = color.new(col, 100), border_width = 0, bgcolor = color.new(col, fillT)))
                     if ctrLine
-                        lns.push(line.new(time - tfMs, c, time, c, xloc = xloc.bar_time, extend = extend.both,
+                        lns.push(line.new(x1, c, time, c, xloc = xloc.bar_time, extend = ext,
                              color = color.new(col, 45), width = 1, style = isFront(t) ? line.style_dashed : line.style_solid))
                 string info = lvI.get(i)
                 iP.push(c)
