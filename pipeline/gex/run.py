@@ -106,6 +106,21 @@ def yahoo_chains(symbols, max_dte, now, report):
                 except Exception as e:  # network/Yahoo failure: fall back to the snapshot
                     info["note"] = f"live fetch failed ({e}), using last snapshot"
             if ch is None:
+                # New York closed (or the live chain was bad): if Nasdaq has a newer completed session
+                # than our last snapshot, save that official close as the snapshot first.
+                try:
+                    import nasdaq_source
+                    nc = nasdaq_source.fetch_close_chain(s, max_dte=max_dte)
+                    m = snapshots.latest_meta(ysym, SNAP)
+                    newer = not m or datetime.fromisoformat(m["captured"]) < nc.asof
+                    q = chain_quality(nc)
+                    if nc.asof <= now and newer and q["ok"]:
+                        snapshots.save(nc, SNAP)
+                        info["nasdaq_close"] = nc.asof.isoformat()
+                    else:
+                        info["nasdaq_note"] = f"not used (newer={newer}, quality={q})"
+                except Exception as e:
+                    info["nasdaq_note"] = f"nasdaq close unavailable ({e})"
                 ch = snapshots.load(ysym, SNAP, now)
                 if ch is None:
                     raise RuntimeError("no live data (New York closed) and no saved snapshot yet")
