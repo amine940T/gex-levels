@@ -106,7 +106,7 @@
       <section class="chapter reveal" id="chart">
         <span class="kicker">05</span>
         <h2>Reading the levels on a chart</h2>
-        <p>The indicator draws each level as a thin translucent band across the whole chart. Band height follows the chart's own volatility (ATR), so the bands stay thin on a 1-minute chart and on a 4-hour chart alike. Tags sit on the right; hover one for its exact price and GEX.</p>
+        <p>The indicator draws each level as a thin translucent band that starts at the opening of the session it was computed for, so a new day's levels never paint over earlier days (turn on "Past days as thin lines" to see each earlier day's own levels). Band height follows the chart's own volatility (ATR), so the bands stay thin on a 1-minute chart and on a 4-hour chart alike. Tags sit on the right; hover one for its exact price and GEX.</p>
         <figure class="panel figure">
           <svg id="mockChart" viewBox="0 0 900 460" role="img" aria-labelledby="mcT mcD"><title id="mcT">Example chart with GEX levels</title><desc id="mcD">A candlestick chart of an intraday session with thin bands for the Call Wall at the top, Gamma Flip in the middle, Γ levels, and the Put Wall at the bottom. Price bounces off the Put Wall, stalls at a Γ level and is capped below the Call Wall.</desc></svg>
           <figcaption>Illustration. Price respects the Put Wall, pauses at Γ-2, reclaims the Gamma Flip, then stalls under the Call Wall.</figcaption>
