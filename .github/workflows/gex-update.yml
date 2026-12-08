@@ -8,9 +8,11 @@ on:
   schedule:
     # times are UTC. New York session = 14:30-21:00 UTC in winter (EST), 13:30-20:00 UTC in summer (EDT);
     # run.py itself decides live vs. saved New York data, so extra runs are harmless.
-    - cron: "5 12 * * 1-5"      # new day: 07:05 EST / 08:05 EDT  (fresh open interest, new 0DTE expiry)
-    - cron: "45 13-20 * * 1-5"  # hourly during the session (:45 so quotes have settled)
-    - cron: "20 21 * * 1-5"     # after the close: 16:20 EST / 17:20 EDT  -> levels for Asia / London
+    # GitHub may start scheduled runs late or skip some, so the session is covered every 30 min
+    # and the close twice (odd minutes avoid GitHub's busy top-of-hour queue).
+    - cron: "7 12 * * 1-5"         # new day: 07:07 EST / 08:07 EDT  (fresh open interest, new 0DTE expiry)
+    - cron: "17,47 13-20 * * 1-5"  # every 30 min during the session
+    - cron: "13,43 21 * * 1-5"     # after the close: 16:13 / 16:43 EST  -> levels for Asia / London
   workflow_dispatch:
   push:                         # also re-run right after the pipeline code is updated
     branches: [main]
