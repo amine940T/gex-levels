@@ -1,18 +1,18 @@
 {
- "updated_utc": "2026-12-08T18:47:31+00:00",
- "asof": "2026-12-08 13:47 ET",
- "asof_epoch_ms": 1796755646841,
+ "updated_utc": "2026-12-08T19:17:32+00:00",
+ "asof": "2026-12-08 14:17 ET",
+ "asof_epoch_ms": 1796757447525,
  "session": "2026-12-08",
- "captured_et": "Tue 2026-12-08 13:47 ET",
+ "captured_et": "Tue 2026-12-08 14:17 ET",
  "name": "NDX+QQQ suite",
- "total_gex": "-1.96B",
+ "total_gex": "-0.35B",
  "regime": "NEGATIVE",
  "source": "YAHOO",
  "status": "DELAYED",
- "spot_ndx": 26660.79,
+ "spot_ndx": 26689.85,
  "levels": [
   {
-   "price": 27011.11,
+   "price": 27027.63,
    "type": "F",
    "info": "",
    "tier": 0,
@@ -22,20 +22,29 @@
   },
   {
    "price": 27000.0,
-   "type": "L4",
+   "type": "L5",
    "info": "-0.19B",
    "tier": 0,
-   "tag": "λ-4",
+   "tag": "λ-5",
    "kind": "lambda",
    "front": false
   },
   {
    "price": 26750.0,
-   "type": "G6",
-   "info": "+0.38B",
-   "tier": 1,
-   "tag": "Γ-6 [+]",
+   "type": "G3",
+   "info": "+0.56B",
+   "tier": 2,
+   "tag": "Γ-3 [++]",
    "kind": "gamma",
+   "front": false
+  },
+  {
+   "price": 26700.0,
+   "type": "CW",
+   "info": "-0.33B",
+   "tier": 2,
+   "tag": "Call Wall [++]",
+   "kind": "call",
    "front": false
   },
   {
@@ -48,34 +57,25 @@
    "front": true
   },
   {
-   "price": 26700.0,
-   "type": "G7",
-   "info": "-0.35B",
+   "price": 26675.0,
+   "type": "G1",
+   "info": "+2.04B",
    "tier": 2,
-   "tag": "Γ-7 [++]",
+   "tag": "Γ-1 [++]",
    "kind": "gamma",
    "front": false
   },
   {
    "price": 26675.0,
-   "type": "CW",
-   "info": "+0.84B",
+   "type": "L1",
+   "info": "+2.04B",
    "tier": 2,
-   "tag": "Call Wall [++]",
-   "kind": "call",
+   "tag": "λ-1 [++]",
+   "kind": "lambda",
    "front": false
   },
   {
-   "price": 26586.22,
-   "type": "F0",
-   "info": "0DTE",
-   "tier": 1,
-   "tag": "Gamma Flip 0DTE [+]",
-   "kind": "flip",
-   "front": true
-  },
-  {
-   "price": 26575.0,
+   "price": 26625.0,
    "type": "PW0",
    "info": "0DTE",
    "tier": 0,
@@ -84,20 +84,29 @@
    "front": true
   },
   {
+   "price": 26611.65,
+   "type": "F0",
+   "info": "0DTE",
+   "tier": 0,
+   "tag": "Gamma Flip 0DTE",
+   "kind": "flip",
+   "front": true
+  },
+  {
    "price": 26500.0,
    "type": "PW",
-   "info": "-0.44B",
-   "tier": 2,
-   "tag": "Put Wall [++]",
+   "info": "-0.42B",
+   "tier": 1,
+   "tag": "Put Wall [+]",
    "kind": "put",
    "front": false
   },
   {
-   "price": 26275.0,
-   "type": "G4",
-   "info": "-0.45B",
+   "price": 26300.0,
+   "type": "G6",
+   "info": "-0.44B",
    "tier": 0,
-   "tag": "Γ-4",
+   "tag": "Γ-6",
    "kind": "gamma",
    "front": false
   },
@@ -112,26 +121,26 @@
   },
   {
    "price": 26200.0,
-   "type": "L2",
+   "type": "L3",
    "info": "-0.28B",
    "tier": 0,
-   "tag": "λ-2",
+   "tag": "λ-3",
    "kind": "lambda",
    "front": false
   },
   {
    "price": 26075.0,
-   "type": "G2",
+   "type": "G4",
    "info": "-0.46B",
    "tier": 0,
-   "tag": "Γ-2",
+   "tag": "Γ-4",
    "kind": "gamma",
    "front": false
   },
   {
    "price": 26000.0,
    "type": "G9",
-   "info": "-0.32B",
+   "info": "-0.31B",
    "tier": 0,
    "tag": "Γ-9",
    "kind": "gamma",
@@ -139,28 +148,28 @@
   },
   {
    "price": 25875.0,
-   "type": "G5",
-   "info": "-0.43B",
+   "type": "G7",
+   "info": "-0.42B",
    "tier": 1,
-   "tag": "Γ-5 [+]",
+   "tag": "Γ-7 [+]",
    "kind": "gamma",
    "front": false
   },
   {
    "price": 25850.0,
-   "type": "G1",
-   "info": "+0.57B",
+   "type": "G2",
+   "info": "+0.56B",
    "tier": 1,
-   "tag": "Γ-1 [+]",
+   "tag": "Γ-2 [+]",
    "kind": "gamma",
    "front": false
   },
   {
    "price": 25850.0,
-   "type": "L1",
-   "info": "+0.57B",
+   "type": "L2",
+   "info": "+0.56B",
    "tier": 1,
-   "tag": "λ-1 [+]",
+   "tag": "λ-2 [+]",
    "kind": "lambda",
    "front": false
   },
@@ -175,32 +184,23 @@
   },
   {
    "price": 25475.0,
-   "type": "G3",
-   "info": "-0.46B",
+   "type": "G5",
+   "info": "-0.45B",
    "tier": 0,
-   "tag": "Γ-3",
+   "tag": "Γ-5",
    "kind": "gamma",
    "front": false
   },
   {
-   "price": 25200.0,
-   "type": "L5",
-   "info": "-0.18B",
-   "tier": 0,
-   "tag": "λ-5",
-   "kind": "lambda",
-   "front": false
-  },
-  {
    "price": 25000.0,
-   "type": "L3",
+   "type": "L4",
    "info": "-0.23B",
    "tier": 0,
-   "tag": "λ-3",
+   "tag": "λ-4",
    "kind": "lambda",
    "front": false
   }
  ],
- "snapshots": 26,
- "paste_chars": 10005
+ "snapshots": 28,
+ "paste_chars": 10738
 }
