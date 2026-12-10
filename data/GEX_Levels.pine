@@ -10,16 +10,17 @@
 //         λ-1…λ-5   ranked levels of the NDX-only chain (our stand-in for "Secondary Levels")
 //         [+] [++] [+++] = 2 / 3 / 4 independent sources agree (NDX, QQQ, front expiry,
 //         3-of-5-session persistence). GEX Suite's own formulas are not public: this is a replica.
-//  DAY    Levels are drawn only from the start of the session they belong to (not across the whole
-//         chart); past days show their own levels with "Past days as thin lines". Style → "Draw current
-//         levels from" = "Whole chart" restores the old full-width look.
+//  DAY    Each day shows ONLY its own levels, from that session's open to its close: Wednesday's levels
+//         sit on Wednesday, Thursday's on Thursday, and so on (the day's newest snapshot; a snapshot
+//         taken after the 16:00 close belongs to the next day). Style → "Draw levels" = "Whole chart"
+//         restores the old full-width look of the newest levels.
 //  LOOK   Thin translucent bands, height = k × ATR(100) of THIS
 //         timeframe, so they stay thin on 1m and on 4h. Small right-hand tags, nearby
 //         levels merged into one tag; price / GEX / NDX strike in the tooltip.
 //  TF     Auto level set: ≤15m everything · 30m–4h core + 0DTE + Γ-1…5 + λ-1…3 · ≥1D core + Γ.
 //  HIST   Optional thin lines of past days (plots, no 500-object limit).
 // =====================================================================================
-indicator("GEX Levels", shorttitle = "GEX", overlay = true, max_boxes_count = 100, max_lines_count = 100, max_labels_count = 100)
+indicator("GEX Levels", shorttitle = "GEX", overlay = true, max_boxes_count = 500, max_lines_count = 500, max_labels_count = 100)
 
 // ─────────────────────────────────────────────────────────────────── INPUTS
 const string G1 = "GEX data"
@@ -48,8 +49,10 @@ const string G3 = "Style"
 float bandK    = input.float(0.07, "Band half-height × ATR(100) of this timeframe", minval = 0, step = 0.01, group = G3)
 int   minTicks = input.int(2, "Band minimum (ticks)", minval = 0, group = G3)
 int   fillT    = input.int(85, "Band transparency", minval = 0, maxval = 100, group = G3)
-string drawFrom = input.string("This session", "Draw current levels from", options = ["This session", "Whole chart"], group = G3,
-     tooltip = "This session: the levels start at the first bar of the session they were made for and run to the right, so a new day's levels never paint over earlier days.\nWhole chart: old look, lines across the entire chart.")
+string drawFrom = input.string("Each day", "Draw levels", options = ["Each day", "Whole chart"], group = G3,
+     tooltip = "Each day: every session shows only its own levels, from that session's open to its close (today's run to today's close).\nWhole chart: old look, the newest levels across the entire chart.")
+int   daysBack = input.int(5, "Days to draw (Each day)", minval = 1, maxval = 15, group = G3,
+     tooltip = "How many sessions (today included) get their own levels. Only days that have a snapshot in the pasted text are drawn.")
 bool  ctrLine  = input.bool(true, "Centre line", group = G3)
 string lblSz   = input.string("Small", "Tag size", options = ["Tiny", "Small", "Normal"], group = G3)
 int   lblOff   = input.int(3, "Tag distance (bars right of the last bar)", minval = 0, maxval = 50, group = G3)
@@ -269,16 +272,29 @@ bool stale = cur >= 0 and snDay.get(cur) < barDay(time)
 if stale and not useNewest
     cur := -1
 
-// where the current levels start: first bar of the session the newest snapshot was made for
-// (fallback: first bar after the snapshot was taken, e.g. a close snapshot before the next session opens)
+// sessions seen on the chart: day key, time of its first bar, time its session closes
+var array<int> dKey = array.new<int>()
+var array<int> dBeg = array.new<int>()
+var array<int> dEnd = array.new<int>()
+int bDay   = barDay(time)
+int bClose = nz(time_close, time + tfMs)
+int bEnd   = math.max(nz(time_close("D"), bClose), bClose)
+if dKey.size() == 0 or bDay != dKey.last()
+    dKey.push(bDay)
+    dBeg.push(time)
+    dEnd.push(bEnd)
+    if dKey.size() > 40
+        dKey.shift()
+        dBeg.shift()
+        dEnd.shift()
+else
+    dEnd.set(dEnd.size() - 1, math.max(dEnd.last(), bEnd))
+
+// first bar after the newest snapshot was taken (a close snapshot shown before its session opens starts here)
 int newest = nSnap > 0 ? ord.get(nSnap - 1) : -1
-var int sessStartT = na
-var int capStartT  = na
-if newest >= 0
-    if na(sessStartT) and barDay(time) >= snDay.get(newest)
-        sessStartT := time
-    if na(capStartT) and time >= snE.get(newest)
-        capStartT := time
+var int capStartT = na
+if newest >= 0 and na(capStartT) and time >= snE.get(newest)
+    capStartT := time
 
 levelIn(int sn, string typ) =>
     float v = na
@@ -294,6 +310,28 @@ var array<box>   bxs = array.new<box>()
 var array<line>  lns = array.new<line>()
 var array<label> lbs = array.new<label>()
 
+// bands + centre lines of one snapshot between x1 and x2 (skip a duplicate band at the same price)
+drawSnap(int sn, int x1, int x2, string ext) =>
+    array<float> done = array.new<float>()
+    if sn >= 0 and snB.get(sn) > snA.get(sn)
+        for i = snA.get(sn) to snB.get(sn) - 1
+            string t = lvT.get(i)
+            if shown(t, lvR.get(i))
+                float c = mapP(lvP.get(i))
+                bool dup = false
+                for p in done
+                    if math.abs(p - c) < halfH
+                        dup := true
+                if not dup
+                    color col = colorOf(t)
+                    bxs.push(box.new(x1, c + halfH, x2, c - halfH, xloc = xloc.bar_time, extend = ext,
+                         border_color = color.new(col, 100), border_width = 0, bgcolor = color.new(col, fillT)))
+                    if ctrLine
+                        lns.push(line.new(x1, c, x2, c, xloc = xloc.bar_time, extend = ext,
+                             color = color.new(col, 45), width = 1, style = isFront(t) ? line.style_dashed : line.style_solid))
+                done.push(c)
+    true
+
 if barstate.islast
     for b in bxs
         b.delete()
@@ -304,10 +342,29 @@ if barstate.islast
     bxs.clear()
     lns.clear()
     lbs.clear()
+    int today = barDay(time)
+    if drawFrom == "Whole chart"
+        if cur >= 0
+            drawSnap(cur, time - tfMs, time, extend.both)
+    else if mapReady and nSnap > 0 and dKey.size() > 0
+        // every session (last N) gets its own newest snapshot, from its open to its close
+        for d = math.max(0, dKey.size() - daysBack) to dKey.size() - 1
+            int k  = dKey.get(d)
+            int sn = -1
+            for j = nSnap - 1 to 0
+                int q = ord.get(j)
+                if snDay.get(q) == k
+                    sn := q
+                    break
+            // no snapshot made for today yet → today shows the newest one (marked STALE in the panel)
+            if sn < 0 and k == today and stale and cur >= 0
+                sn := cur
+            if sn >= 0
+                drawSnap(sn, dBeg.get(d), dEnd.get(d), extend.none)
+        // snapshot already made for the NEXT session (after the close) → from the moment it was taken, to the right
+        if cur >= 0 and snDay.get(cur) > today
+            drawSnap(cur, nz(capStartT, time), time, extend.right)
     if cur >= 0 and snB.get(cur) > snA.get(cur)
-        bool   wholeChart = drawFrom == "Whole chart"
-        int    x1  = wholeChart ? time - tfMs : nz(sessStartT, nz(capStartT, time))
-        string ext = wholeChart ? extend.both : extend.right
         array<float>  iP   = array.new<float>()
         array<string> iTag = array.new<string>()
         array<string> iTip = array.new<string>()
@@ -320,17 +377,6 @@ if barstate.islast
                 float c = mapP(lvP.get(i))
                 color col = colorOf(t)
                 string tag = tagOf(t, lvI.get(i), tier)
-                // band + centre line (skip a duplicate band at the same price)
-                bool dup = false
-                for p in iP
-                    if math.abs(p - c) < halfH
-                        dup := true
-                if not dup
-                    bxs.push(box.new(x1, c + halfH, time, c - halfH, xloc = xloc.bar_time, extend = ext,
-                         border_color = color.new(col, 100), border_width = 0, bgcolor = color.new(col, fillT)))
-                    if ctrLine
-                        lns.push(line.new(x1, c, time, c, xloc = xloc.bar_time, extend = ext,
-                             color = color.new(col, 45), width = 1, style = isFront(t) ? line.style_dashed : line.style_solid))
                 string info = lvI.get(i)
                 iP.push(c)
                 iTag.push(tag + (showPx ? " " + str.tostring(c, format.mintick) : ""))
