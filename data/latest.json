@@ -1,11 +1,11 @@
 {
- "updated_utc": "2026-12-11T10:55:58+00:00",
- "asof": "2026-12-11 05:55 ET",
- "asof_epoch_ms": 1796986547823,
+ "updated_utc": "2026-12-11T12:07:34+00:00",
+ "asof": "2026-12-11 07:07 ET",
+ "asof_epoch_ms": 1796990845612,
  "session": "2026-12-11",
  "captured_et": "Thu 2026-12-10 16:00 ET",
  "name": "NDX+QQQ suite",
- "total_gex": "-7.97B",
+ "total_gex": "-8.02B",
  "regime": "NEGATIVE",
  "source": "YAHOO",
  "status": "CLOSE",
@@ -21,7 +21,7 @@
    "front": false
   },
   {
-   "price": 27020.65,
+   "price": 27019.07,
    "type": "F",
    "info": "",
    "tier": 2,
@@ -41,14 +41,14 @@
   {
    "price": 26500.0,
    "type": "G6",
-   "info": "-0.44B",
+   "info": "-0.43B",
    "tier": 2,
    "tag": "Γ-6 [++]",
    "kind": "gamma",
    "front": false
   },
   {
-   "price": 26460.26,
+   "price": 26463.44,
    "type": "F0",
    "info": "0DTE",
    "tier": 0,
@@ -68,7 +68,7 @@
   {
    "price": 26300.0,
    "type": "G1",
-   "info": "-1.11B",
+   "info": "-1.12B",
    "tier": 2,
    "tag": "Γ-1 [++]",
    "kind": "gamma",
@@ -86,7 +86,7 @@
   {
    "price": 26075.0,
    "type": "G3",
-   "info": "-0.65B",
+   "info": "-0.66B",
    "tier": 2,
    "tag": "Γ-3 [++]",
    "kind": "gamma",
@@ -95,7 +95,7 @@
   {
    "price": 26000.0,
    "type": "G5",
-   "info": "-0.50B",
+   "info": "-0.51B",
    "tier": 1,
    "tag": "Γ-5 [+]",
    "kind": "gamma",
@@ -122,7 +122,7 @@
   {
    "price": 25875.0,
    "type": "G4",
-   "info": "-0.56B",
+   "info": "-0.57B",
    "tier": 3,
    "tag": "Γ-4 [+++]",
    "kind": "gamma",
@@ -148,17 +148,17 @@
   },
   {
    "price": 25675.0,
-   "type": "G8",
+   "type": "G7",
    "info": "-0.41B",
    "tier": 2,
-   "tag": "Γ-8 [++]",
+   "tag": "Γ-7 [++]",
    "kind": "gamma",
    "front": false
   },
   {
    "price": 25475.0,
    "type": "PW",
-   "info": "-0.68B",
+   "info": "-0.67B",
    "tier": 3,
    "tag": "Put Wall [+++]",
    "kind": "put",
@@ -175,10 +175,10 @@
   },
   {
    "price": 25050.0,
-   "type": "G7",
-   "info": "-0.41B",
+   "type": "G8",
+   "info": "-0.40B",
    "tier": 0,
-   "tag": "Γ-7",
+   "tag": "Γ-8",
    "kind": "gamma",
    "front": false
   },
@@ -201,6 +201,6 @@
    "front": false
   }
  ],
- "snapshots": 117,
- "paste_chars": 47492
+ "snapshots": 118,
+ "paste_chars": 48004
 }
