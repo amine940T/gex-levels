@@ -10,10 +10,10 @@
 //         λ-1…λ-5   ranked levels of the NDX-only chain (our stand-in for "Secondary Levels")
 //         [+] [++] [+++] = 2 / 3 / 4 independent sources agree (NDX, QQQ, front expiry,
 //         3-of-5-session persistence). GEX Suite's own formulas are not public: this is a replica.
-//  DAY    Each day shows ONLY its own levels, from that session's open to its close: Wednesday's levels
-//         sit on Wednesday, Thursday's on Thursday, and so on (the day's newest snapshot; a snapshot
-//         taken after the 16:00 close belongs to the next day). Style → "Draw levels" = "Whole chart"
-//         restores the old full-width look of the newest levels.
+//  DAY    Only the CURRENT day is drawn: its newest levels, from this session's open to its close.
+//         Earlier days are not drawn. After the 16:00 close the next session's levels replace today's
+//         (from the moment they were made). Style → "Draw levels" = "Whole chart" restores the old
+//         full-width look of the newest levels.
 //  LOOK   Thin translucent bands, height = k × ATR(100) of THIS
 //         timeframe, so they stay thin on 1m and on 4h. Small right-hand tags, nearby
 //         levels merged into one tag; price / GEX / NDX strike in the tooltip.
@@ -50,9 +50,7 @@ float bandK    = input.float(0.07, "Band half-height × ATR(100) of this timefra
 int   minTicks = input.int(2, "Band minimum (ticks)", minval = 0, group = G3)
 int   fillT    = input.int(85, "Band transparency", minval = 0, maxval = 100, group = G3)
 string drawFrom = input.string("Each day", "Draw levels", options = ["Each day", "Whole chart"], group = G3,
-     tooltip = "Each day: every session shows only its own levels, from that session's open to its close (today's run to today's close).\nWhole chart: old look, the newest levels across the entire chart.")
-int   daysBack = input.int(5, "Days to draw (Each day)", minval = 1, maxval = 15, group = G3,
-     tooltip = "How many sessions (today included) get their own levels. Only days that have a snapshot in the pasted text are drawn.")
+     tooltip = "Each day: only the current day's levels, from this session's open to its close. Earlier days are not drawn.\nWhole chart: old look, the newest levels across the entire chart.")
 bool  ctrLine  = input.bool(true, "Centre line", group = G3)
 string lblSz   = input.string("Small", "Tag size", options = ["Tiny", "Small", "Normal"], group = G3)
 int   lblOff   = input.int(3, "Tag distance (bars right of the last bar)", minval = 0, maxval = 50, group = G3)
@@ -347,23 +345,23 @@ if barstate.islast
         if cur >= 0
             drawSnap(cur, time - tfMs, time, extend.both)
     else if mapReady and nSnap > 0 and dKey.size() > 0
-        // every session (last N) gets its own newest snapshot, from its open to its close
-        for d = math.max(0, dKey.size() - daysBack) to dKey.size() - 1
-            int k  = dKey.get(d)
+        int d = dKey.size() - 1
+        if cur >= 0 and snDay.get(cur) > today
+            // after the close: the NEXT session's levels replace today's, from the moment they were made
+            drawSnap(cur, nz(capStartT, time), time, extend.right)
+        else
+            // only the current day: its newest snapshot, from this session's open to its close
             int sn = -1
             for j = nSnap - 1 to 0
                 int q = ord.get(j)
-                if snDay.get(q) == k
+                if snDay.get(q) == today
                     sn := q
                     break
-            // no snapshot made for today yet → today shows the newest one (marked STALE in the panel)
-            if sn < 0 and k == today and stale and cur >= 0
+            // no snapshot made for today yet → the newest one (marked STALE in the panel)
+            if sn < 0 and stale and cur >= 0
                 sn := cur
             if sn >= 0
                 drawSnap(sn, dBeg.get(d), dEnd.get(d), extend.none)
-        // snapshot already made for the NEXT session (after the close) → from the moment it was taken, to the right
-        if cur >= 0 and snDay.get(cur) > today
-            drawSnap(cur, nz(capStartT, time), time, extend.right)
     if cur >= 0 and snB.get(cur) > snA.get(cur)
         array<float>  iP   = array.new<float>()
         array<string> iTag = array.new<string>()
