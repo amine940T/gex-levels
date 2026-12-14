@@ -50,6 +50,27 @@ def kind(typ: str) -> str:
     return "lambda" if typ.startswith("L") else "gamma"
 
 
+PASTE_BUDGET = 30000   # TradingView text inputs hold at most 40,960 characters: stay well below
+
+
+def trim_paste(txt: str, budget: int = PASTE_BUDGET) -> str:
+    """Newest snapshots only, oldest first, within the TradingView input limit.
+
+    The history file grows every run; once it passed 40,960 characters TradingView cut off the END of the
+    paste, i.e. the newest levels. Only the full 'NDX+QQQ suite' snapshots are kept (they contain every level).
+    """
+    lines = [ln for ln in txt.splitlines() if ln.startswith("META|")]
+    suite = [ln for ln in lines if "|NDX+QQQ suite|" in ln] or lines
+    suite.sort(key=lambda ln: int(ln.split("|")[3]) if ln.split("|")[3].isdigit() else 0)
+    out, size = [], 0
+    for ln in reversed(suite):
+        if out and size + len(ln) + 1 > budget:
+            break
+        out.append(ln)
+        size += len(ln) + 1
+    return "\n".join(reversed(out))
+
+
 def write_if_changed(data: dict) -> bool:
     """Write latest.json unless only updated_utc would change (avoids empty uploads every run)."""
     path = SITE / "latest.json"
@@ -100,7 +121,7 @@ def main() -> int:
     if LEVELS.exists():
         spot = json.loads(LEVELS.read_text()).get("spot")
 
-    paste = paste_txt
+    paste = trim_paste(paste_txt)
     data = {
         "updated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "asof": m[2], "asof_epoch_ms": ep, "session": session_of(ep).isoformat(),
