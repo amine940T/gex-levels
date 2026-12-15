@@ -1,11 +1,11 @@
 {
- "updated_utc": "2026-12-15T10:54:24+00:00",
- "asof": "2026-12-15 05:53 ET",
- "asof_epoch_ms": 1797332036246,
+ "updated_utc": "2026-12-15T12:07:38+00:00",
+ "asof": "2026-12-15 07:07 ET",
+ "asof_epoch_ms": 1797336453084,
  "session": "2026-12-15",
  "captured_et": "Mon 2026-12-14 16:00 ET",
  "name": "NDX+QQQ suite",
- "total_gex": "-7.32B",
+ "total_gex": "-7.34B",
  "regime": "NEGATIVE",
  "source": "YAHOO",
  "status": "CLOSE",
@@ -21,7 +21,7 @@
    "front": false
   },
   {
-   "price": 26975.59,
+   "price": 26975.72,
    "type": "F",
    "info": "",
    "tier": 2,
@@ -39,7 +39,7 @@
    "front": false
   },
   {
-   "price": 26354.37,
+   "price": 26355.57,
    "type": "F0",
    "info": "0DTE",
    "tier": 0,
@@ -68,7 +68,7 @@
   {
    "price": 26075.0,
    "type": "G5",
-   "info": "-0.61B",
+   "info": "-0.62B",
    "tier": 2,
    "tag": "Γ-5 [++]",
    "kind": "gamma",
@@ -77,7 +77,7 @@
   {
    "price": 26000.0,
    "type": "G2",
-   "info": "-0.65B",
+   "info": "-0.66B",
    "tier": 1,
    "tag": "Γ-2 [+]",
    "kind": "gamma",
@@ -86,7 +86,7 @@
   {
    "price": 26000.0,
    "type": "L2",
-   "info": "-0.64B",
+   "info": "-0.65B",
    "tier": 1,
    "tag": "λ-2 [+]",
    "kind": "lambda",
@@ -95,7 +95,7 @@
   {
    "price": 25875.0,
    "type": "PW",
-   "info": "-0.77B",
+   "info": "-0.78B",
    "tier": 3,
    "tag": "Put Wall [+++]",
    "kind": "put",
@@ -113,7 +113,7 @@
   {
    "price": 25850.0,
    "type": "G1",
-   "info": "+1.08B",
+   "info": "+1.09B",
    "tier": 3,
    "tag": "Γ-1 [+++]",
    "kind": "gamma",
@@ -135,6 +135,15 @@
    "tier": 2,
    "tag": "Γ-4 [++]",
    "kind": "gamma",
+   "front": false
+  },
+  {
+   "price": 25500.0,
+   "type": "L5",
+   "info": "-0.14B",
+   "tier": 2,
+   "tag": "λ-5 [++]",
+   "kind": "lambda",
    "front": false
   },
   {
@@ -189,15 +198,6 @@
    "tier": 0,
    "tag": "Γ-8",
    "kind": "gamma",
-   "front": false
-  },
-  {
-   "price": 24000.0,
-   "type": "L5",
-   "info": "-0.14B",
-   "tier": 0,
-   "tag": "λ-5",
-   "kind": "lambda",
    "front": false
   }
  ],
