@@ -1,11 +1,11 @@
 {
- "updated_utc": "2026-12-16T12:07:30+00:00",
- "asof": "2026-12-16 07:07 ET",
- "asof_epoch_ms": 1797422844347,
+ "updated_utc": "2026-12-16T13:17:32+00:00",
+ "asof": "2026-12-16 08:17 ET",
+ "asof_epoch_ms": 1797427047363,
  "session": "2026-12-16",
  "captured_et": "Tue 2026-12-15 16:00 ET",
  "name": "NDX+QQQ suite",
- "total_gex": "-7.96B",
+ "total_gex": "-7.98B",
  "regime": "NEGATIVE",
  "source": "YAHOO",
  "status": "CLOSE",
@@ -14,14 +14,14 @@
   {
    "price": 27000.0,
    "type": "L5",
-   "info": "-0.15B",
+   "info": "-0.14B",
    "tier": 1,
    "tag": "λ-5 [+]",
    "kind": "lambda",
    "front": false
   },
   {
-   "price": 26876.63,
+   "price": 26878.11,
    "type": "F",
    "info": "",
    "tier": 0,
@@ -41,7 +41,7 @@
   {
    "price": 26200.0,
    "type": "G7",
-   "info": "-0.49B",
+   "info": "-0.50B",
    "tier": 1,
    "tag": "Γ-7 [+]",
    "kind": "gamma",
@@ -50,14 +50,14 @@
   {
    "price": 26200.0,
    "type": "L2",
-   "info": "-0.48B",
+   "info": "-0.49B",
    "tier": 1,
    "tag": "λ-2 [+]",
    "kind": "lambda",
    "front": false
   },
   {
-   "price": 26082.11,
+   "price": 26080.75,
    "type": "F0",
    "info": "0DTE",
    "tier": 2,
@@ -86,7 +86,7 @@
   {
    "price": 26000.0,
    "type": "G3",
-   "info": "-0.61B",
+   "info": "-0.62B",
    "tier": 2,
    "tag": "Γ-3 [++]",
    "kind": "gamma",
@@ -95,7 +95,7 @@
   {
    "price": 26000.0,
    "type": "L1",
-   "info": "-0.60B",
+   "info": "-0.61B",
    "tier": 2,
    "tag": "λ-1 [++]",
    "kind": "lambda",
@@ -113,7 +113,7 @@
   {
    "price": 25850.0,
    "type": "CW",
-   "info": "+1.17B",
+   "info": "+1.18B",
    "tier": 3,
    "tag": "Call Wall [+++]",
    "kind": "call",
@@ -131,7 +131,7 @@
   {
    "price": 25675.0,
    "type": "G2",
-   "info": "-0.64B",
+   "info": "-0.65B",
    "tier": 2,
    "tag": "Γ-2 [++]",
    "kind": "gamma",
@@ -149,7 +149,7 @@
   {
    "price": 25475.0,
    "type": "PW",
-   "info": "-0.76B",
+   "info": "-0.77B",
    "tier": 3,
    "tag": "Put Wall [+++]",
    "kind": "put",
