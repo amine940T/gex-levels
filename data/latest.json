@@ -1,22 +1,22 @@
 {
- "updated_utc": "2026-12-17T17:47:35+00:00",
- "asof": "2026-12-17 12:47 ET",
- "asof_epoch_ms": 1797529651319,
+ "updated_utc": "2026-12-17T17:52:32+00:00",
+ "asof": "2026-12-17 12:52 ET",
+ "asof_epoch_ms": 1797529949565,
  "session": "2026-12-17",
- "captured_et": "Thu 2026-12-17 12:47 ET",
+ "captured_et": "Thu 2026-12-17 12:52 ET",
  "name": "NDX+QQQ suite",
- "total_gex": "+3.57B",
+ "total_gex": "+3.66B",
  "regime": "POSITIVE",
  "source": "YAHOO",
  "status": "DELAYED",
- "spot_ndx": 27273.88,
+ "spot_ndx": 27281.18,
  "levels": [
   {
    "price": 28750.0,
-   "type": "G4",
-   "info": "+0.28B",
+   "type": "G2",
+   "info": "+0.29B",
    "tier": 0,
-   "tag": "Γ-4",
+   "tag": "Γ-2",
    "kind": "gamma",
    "front": false
   },
@@ -41,7 +41,7 @@
   {
    "price": 28350.0,
    "type": "G5",
-   "info": "+0.26B",
+   "info": "+0.27B",
    "tier": 0,
    "tag": "Γ-5",
    "kind": "gamma",
@@ -50,7 +50,7 @@
   {
    "price": 27925.0,
    "type": "CW",
-   "info": "+0.81B",
+   "info": "+0.82B",
    "tier": 1,
    "tag": "Call Wall [+]",
    "kind": "call",
@@ -86,7 +86,7 @@
   {
    "price": 27525.0,
    "type": "G1",
-   "info": "+0.75B",
+   "info": "+0.77B",
    "tier": 1,
    "tag": "Γ-1 [+]",
    "kind": "gamma",
@@ -104,7 +104,7 @@
   {
    "price": 27325.0,
    "type": "G7",
-   "info": "+0.25B",
+   "info": "+0.26B",
    "tier": 1,
    "tag": "Γ-7 [+]",
    "kind": "gamma",
@@ -121,15 +121,15 @@
   },
   {
    "price": 27100.0,
-   "type": "G2",
-   "info": "+0.29B",
+   "type": "G4",
+   "info": "+0.28B",
    "tier": 1,
-   "tag": "Γ-2 [+]",
+   "tag": "Γ-4 [+]",
    "kind": "gamma",
    "front": false
   },
   {
-   "price": 27000.54,
+   "price": 27001.45,
    "type": "F0",
    "info": "0DTE",
    "tier": 1,
@@ -147,7 +147,7 @@
    "front": false
   },
   {
-   "price": 26909.11,
+   "price": 26911.01,
    "type": "F",
    "info": "",
    "tier": 0,
@@ -176,7 +176,7 @@
   {
    "price": 26000.0,
    "type": "L4",
-   "info": "-0.13B",
+   "info": "-0.14B",
    "tier": 1,
    "tag": "λ-4 [+]",
    "kind": "lambda",
@@ -202,5 +202,5 @@
   }
  ],
  "snapshots": 58,
- "paste_chars": 29756
+ "paste_chars": 29758
 }
