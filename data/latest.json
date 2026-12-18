@@ -1,18 +1,27 @@
 {
- "updated_utc": "2026-12-18T15:47:28+00:00",
- "asof": "2026-12-18 10:47 ET",
- "asof_epoch_ms": 1797608845105,
+ "updated_utc": "2026-12-18T16:17:56+00:00",
+ "asof": "2026-12-18 11:17 ET",
+ "asof_epoch_ms": 1797610673736,
  "session": "2026-12-18",
- "captured_et": "Fri 2026-12-18 10:47 ET",
+ "captured_et": "Fri 2026-12-18 11:17 ET",
  "name": "NDX+QQQ suite",
- "total_gex": "+5.29B",
+ "total_gex": "+7.20B",
  "regime": "POSITIVE",
  "source": "YAHOO",
  "status": "DELAYED",
- "spot_ndx": 27567.13,
+ "spot_ndx": 27654.9,
  "levels": [
   {
    "price": 28750.0,
+   "type": "G7",
+   "info": "+0.28B",
+   "tier": 0,
+   "tag": "Γ-7",
+   "kind": "gamma",
+   "front": false
+  },
+  {
+   "price": 28550.0,
    "type": "G10",
    "info": "+0.26B",
    "tier": 0,
@@ -23,7 +32,7 @@
   {
    "price": 28500.0,
    "type": "L3",
-   "info": "-91M",
+   "info": "-98M",
    "tier": 0,
    "tag": "λ-3",
    "kind": "lambda",
@@ -31,26 +40,26 @@
   },
   {
    "price": 28475.0,
-   "type": "G8",
-   "info": "+0.26B",
+   "type": "G9",
+   "info": "+0.27B",
    "tier": 0,
-   "tag": "Γ-8",
+   "tag": "Γ-9",
    "kind": "gamma",
    "front": false
   },
   {
    "price": 28475.0,
    "type": "L1",
-   "info": "+0.26B",
+   "info": "+0.27B",
    "tier": 0,
    "tag": "λ-1",
    "kind": "lambda",
    "front": false
   },
   {
-   "price": 28350.0,
+   "price": 28325.0,
    "type": "G6",
-   "info": "+0.28B",
+   "info": "+0.29B",
    "tier": 0,
    "tag": "Γ-6",
    "kind": "gamma",
@@ -59,7 +68,7 @@
   {
    "price": 28200.0,
    "type": "L4",
-   "info": "+78M",
+   "info": "+84M",
    "tier": 0,
    "tag": "λ-4",
    "kind": "lambda",
@@ -67,17 +76,26 @@
   },
   {
    "price": 28125.0,
-   "type": "G4",
-   "info": "+0.32B",
+   "type": "G5",
+   "info": "+0.34B",
    "tier": 0,
-   "tag": "Γ-4",
+   "tag": "Γ-5",
    "kind": "gamma",
+   "front": false
+  },
+  {
+   "price": 28050.0,
+   "type": "L5",
+   "info": "+70M",
+   "tier": 0,
+   "tag": "λ-5",
+   "kind": "lambda",
    "front": false
   },
   {
    "price": 27925.0,
    "type": "CW",
-   "info": "+0.86B",
+   "info": "+1.30B",
    "tier": 1,
    "tag": "Call Wall [+]",
    "kind": "call",
@@ -86,34 +104,43 @@
   {
    "price": 27875.0,
    "type": "G3",
-   "info": "+0.39B",
-   "tier": 0,
-   "tag": "Γ-3",
+   "info": "+0.48B",
+   "tier": 1,
+   "tag": "Γ-3 [+]",
    "kind": "gamma",
    "front": false
   },
   {
-   "price": 27800.0,
-   "type": "G7",
+   "price": 27850.0,
+   "type": "G8",
    "info": "+0.27B",
    "tier": 1,
-   "tag": "Γ-7 [+]",
+   "tag": "Γ-8 [+]",
    "kind": "gamma",
    "front": false
   },
   {
    "price": 27800.0,
-   "type": "L5",
-   "info": "+71M",
+   "type": "G4",
+   "info": "+0.42B",
    "tier": 1,
-   "tag": "λ-5 [+]",
-   "kind": "lambda",
+   "tag": "Γ-4 [+]",
+   "kind": "gamma",
    "front": false
   },
   {
    "price": 27725.0,
+   "type": "CW0",
+   "info": "0DTE",
+   "tier": 2,
+   "tag": "Call Wall 0DTE [++]",
+   "kind": "call",
+   "front": true
+  },
+  {
+   "price": 27725.0,
    "type": "G2",
-   "info": "+0.82B",
+   "info": "+1.04B",
    "tier": 2,
    "tag": "Γ-2 [++]",
    "kind": "gamma",
@@ -129,34 +156,16 @@
    "front": false
   },
   {
-   "price": 27600.0,
-   "type": "CW0",
-   "info": "0DTE",
-   "tier": 2,
-   "tag": "Call Wall 0DTE [++]",
-   "kind": "call",
-   "front": true
-  },
-  {
-   "price": 27600.0,
-   "type": "G5",
-   "info": "+0.31B",
-   "tier": 2,
-   "tag": "Γ-5 [++]",
-   "kind": "gamma",
-   "front": false
-  },
-  {
    "price": 27525.0,
    "type": "G1",
-   "info": "+0.96B",
+   "info": "+1.29B",
    "tier": 1,
    "tag": "Γ-1 [+]",
    "kind": "gamma",
    "front": false
   },
   {
-   "price": 27380.72,
+   "price": 27334.4,
    "type": "F0",
    "info": "0DTE",
    "tier": 0,
@@ -183,16 +192,7 @@
    "front": true
   },
   {
-   "price": 27275.0,
-   "type": "G9",
-   "info": "-0.26B",
-   "tier": 1,
-   "tag": "Γ-9 [+]",
-   "kind": "gamma",
-   "front": false
-  },
-  {
-   "price": 27182.07,
+   "price": 27195.72,
    "type": "F",
    "info": "",
    "tier": 0,
@@ -202,5 +202,5 @@
   }
  ],
  "snapshots": 58,
- "paste_chars": 29725
+ "paste_chars": 29721
 }
