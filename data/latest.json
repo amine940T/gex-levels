@@ -1,11 +1,11 @@
 {
- "updated_utc": "2026-12-19T05:50:54+00:00",
- "asof": "2026-12-19 00:50 ET",
- "asof_epoch_ms": 1797659448408,
+ "updated_utc": "2026-12-19T11:11:50+00:00",
+ "asof": "2026-12-19 06:11 ET",
+ "asof_epoch_ms": 1797678705199,
  "session": "2026-12-21",
  "captured_et": "Fri 2026-12-18 16:00 ET",
  "name": "NDX+QQQ suite",
- "total_gex": "+5.69B",
+ "total_gex": "+5.74B",
  "regime": "POSITIVE",
  "source": "YAHOO",
  "status": "CLOSE",
@@ -32,7 +32,7 @@
   {
    "price": 28475.0,
    "type": "G6",
-   "info": "+0.29B",
+   "info": "+0.30B",
    "tier": 0,
    "tag": "Γ-6",
    "kind": "gamma",
@@ -41,7 +41,7 @@
   {
    "price": 28475.0,
    "type": "L1",
-   "info": "+0.29B",
+   "info": "+0.30B",
    "tier": 0,
    "tag": "λ-1",
    "kind": "lambda",
@@ -77,7 +77,7 @@
   {
    "price": 27925.0,
    "type": "CW",
-   "info": "+0.63B",
+   "info": "+0.64B",
    "tier": 2,
    "tag": "Call Wall [++]",
    "kind": "call",
@@ -121,6 +121,15 @@
   },
   {
    "price": 27800.0,
+   "type": "G10",
+   "info": "+0.19B",
+   "tier": 1,
+   "tag": "Γ-10 [+]",
+   "kind": "gamma",
+   "front": true
+  },
+  {
+   "price": 27800.0,
    "type": "L3",
    "info": "+0.14B",
    "tier": 1,
@@ -140,7 +149,7 @@
   {
    "price": 27700.0,
    "type": "G3",
-   "info": "+0.37B",
+   "info": "+0.38B",
    "tier": 2,
    "tag": "Γ-3 [++]",
    "kind": "gamma",
@@ -156,21 +165,12 @@
    "front": false
   },
   {
-   "price": 27312.06,
+   "price": 27319.4,
    "type": "F0",
    "info": "0DTE",
    "tier": 1,
    "tag": "Gamma Flip 0DTE [+]",
    "kind": "flip",
-   "front": true
-  },
-  {
-   "price": 27300.0,
-   "type": "G10",
-   "info": "+0.19B",
-   "tier": 1,
-   "tag": "Γ-10 [+]",
-   "kind": "gamma",
    "front": true
   },
   {
@@ -183,7 +183,7 @@
    "front": false
   },
   {
-   "price": 26860.37,
+   "price": 26857.48,
    "type": "F",
    "info": "",
    "tier": 0,
@@ -194,7 +194,7 @@
   {
    "price": 26675.0,
    "type": "PW",
-   "info": "-0.11B",
+   "info": "-0.12B",
    "tier": 2,
    "tag": "Put Wall [++]",
    "kind": "put",
@@ -202,5 +202,5 @@
   }
  ],
  "snapshots": 58,
- "paste_chars": 29671
+ "paste_chars": 29669
 }
