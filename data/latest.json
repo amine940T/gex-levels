@@ -1,11 +1,11 @@
 {
- "updated_utc": "2026-12-20T19:17:01+00:00",
- "asof": "2026-12-20 14:16 ET",
- "asof_epoch_ms": 1797794214778,
+ "updated_utc": "2026-12-21T00:37:46+00:00",
+ "asof": "2026-12-20 19:37 ET",
+ "asof_epoch_ms": 1797813460647,
  "session": "2026-12-21",
  "captured_et": "Fri 2026-12-18 16:00 ET",
  "name": "NDX+QQQ suite",
- "total_gex": "+6.02B",
+ "total_gex": "+6.07B",
  "regime": "POSITIVE",
  "source": "YAHOO",
  "status": "CLOSE",
@@ -68,25 +68,16 @@
   {
    "price": 28125.0,
    "type": "G3",
-   "info": "+0.41B",
+   "info": "+0.42B",
    "tier": 0,
    "tag": "Γ-3",
    "kind": "gamma",
    "front": false
   },
   {
-   "price": 28050.0,
-   "type": "L5",
-   "info": "+0.13B",
-   "tier": 0,
-   "tag": "λ-5",
-   "kind": "lambda",
-   "front": false
-  },
-  {
    "price": 27925.0,
    "type": "CW",
-   "info": "+0.71B",
+   "info": "+0.73B",
    "tier": 2,
    "tag": "Call Wall [++]",
    "kind": "call",
@@ -122,7 +113,7 @@
   {
    "price": 27875.0,
    "type": "G4",
-   "info": "+0.36B",
+   "info": "+0.37B",
    "tier": 0,
    "tag": "Γ-4",
    "kind": "gamma",
@@ -131,7 +122,7 @@
   {
    "price": 27800.0,
    "type": "G9",
-   "info": "+0.22B",
+   "info": "+0.23B",
    "tier": 1,
    "tag": "Γ-9 [+]",
    "kind": "gamma",
@@ -157,24 +148,33 @@
   },
   {
    "price": 27700.0,
-   "type": "G2",
-   "info": "+0.45B",
+   "type": "G1",
+   "info": "+0.47B",
    "tier": 2,
-   "tag": "Γ-2 [++]",
+   "tag": "Γ-1 [++]",
    "kind": "gamma",
+   "front": false
+  },
+  {
+   "price": 27700.0,
+   "type": "L5",
+   "info": "+0.14B",
+   "tier": 2,
+   "tag": "λ-5 [++]",
+   "kind": "lambda",
    "front": false
   },
   {
    "price": 27500.0,
-   "type": "G1",
+   "type": "G2",
    "info": "+0.46B",
    "tier": 0,
-   "tag": "Γ-1",
+   "tag": "Γ-2",
    "kind": "gamma",
    "front": false
   },
   {
-   "price": 27354.79,
+   "price": 27358.7,
    "type": "F0",
    "info": "0DTE",
    "tier": 0,
@@ -183,7 +183,7 @@
    "front": true
   },
   {
-   "price": 26839.39,
+   "price": 26836.86,
    "type": "F",
    "info": "",
    "tier": 0,
@@ -202,5 +202,5 @@
   }
  ],
  "snapshots": 58,
- "paste_chars": 29667
+ "paste_chars": 29669
 }
