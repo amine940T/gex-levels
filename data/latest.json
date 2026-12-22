@@ -1,11 +1,11 @@
 {
- "updated_utc": "2026-12-22T13:47:35+00:00",
- "asof": "2026-12-22 08:47 ET",
- "asof_epoch_ms": 1797947250161,
+ "updated_utc": "2026-12-22T14:17:38+00:00",
+ "asof": "2026-12-22 09:17 ET",
+ "asof_epoch_ms": 1797949051860,
  "session": "2026-12-22",
  "captured_et": "Mon 2026-12-21 16:00 ET",
  "name": "NDX+QQQ suite",
- "total_gex": "+5.42B",
+ "total_gex": "+5.43B",
  "regime": "POSITIVE",
  "source": "YAHOO",
  "status": "CLOSE",
@@ -66,6 +66,15 @@
    "front": false
   },
   {
+   "price": 28050.0,
+   "type": "L5",
+   "info": "+0.19B",
+   "tier": 2,
+   "tag": "λ-5 [++]",
+   "kind": "lambda",
+   "front": false
+  },
+  {
    "price": 28025.0,
    "type": "G10",
    "info": "+0.25B",
@@ -77,9 +86,9 @@
   {
    "price": 27975.0,
    "type": "CW",
-   "info": "+0.67B",
-   "tier": 2,
-   "tag": "Call Wall [++]",
+   "info": "+0.68B",
+   "tier": 1,
+   "tag": "Call Wall [+]",
    "kind": "call",
    "front": false
   },
@@ -87,27 +96,18 @@
    "price": 27975.0,
    "type": "CW0",
    "info": "0DTE",
-   "tier": 2,
-   "tag": "Call Wall 0DTE [++]",
+   "tier": 1,
+   "tag": "Call Wall 0DTE [+]",
    "kind": "call",
    "front": true
   },
   {
    "price": 27900.0,
    "type": "G4",
-   "info": "+0.38B",
+   "info": "+0.39B",
    "tier": 1,
    "tag": "Γ-4 [+]",
    "kind": "gamma",
-   "front": false
-  },
-  {
-   "price": 27900.0,
-   "type": "L4",
-   "info": "+0.31B",
-   "tier": 1,
-   "tag": "λ-4 [+]",
-   "kind": "lambda",
    "front": false
   },
   {
@@ -129,7 +129,7 @@
    "front": false
   },
   {
-   "price": 27777.62,
+   "price": 27779.16,
    "type": "F0",
    "info": "0DTE",
    "tier": 2,
@@ -176,7 +176,7 @@
   {
    "price": 27575.0,
    "type": "PW",
-   "info": "+9M",
+   "info": "+10M",
    "tier": 1,
    "tag": "Put Wall [+]",
    "kind": "put",
@@ -184,15 +184,15 @@
   },
   {
    "price": 27500.0,
-   "type": "L5",
+   "type": "L4",
    "info": "+0.21B",
    "tier": 0,
-   "tag": "λ-5",
+   "tag": "λ-4",
    "kind": "lambda",
    "front": false
   },
   {
-   "price": 27372.42,
+   "price": 27372.63,
    "type": "F",
    "info": "",
    "tier": 0,
@@ -202,5 +202,5 @@
   }
  ],
  "snapshots": 58,
- "paste_chars": 29650
+ "paste_chars": 29648
 }
