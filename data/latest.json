@@ -1,11 +1,11 @@
 {
- "updated_utc": "2026-12-23T01:24:15+00:00",
- "asof": "2026-12-22 20:24 ET",
- "asof_epoch_ms": 1797989048207,
+ "updated_utc": "2026-12-23T06:45:20+00:00",
+ "asof": "2026-12-23 01:45 ET",
+ "asof_epoch_ms": 1798008315153,
  "session": "2026-12-23",
  "captured_et": "Tue 2026-12-22 16:00 ET",
  "name": "NDX+QQQ suite",
- "total_gex": "+0.98B",
+ "total_gex": "+0.97B",
  "regime": "POSITIVE",
  "source": "YAHOO",
  "status": "CLOSE",
@@ -14,7 +14,7 @@
   {
    "price": 28800.0,
    "type": "G2",
-   "info": "+0.39B",
+   "info": "+0.38B",
    "tier": 1,
    "tag": "Γ-2 [+]",
    "kind": "gamma",
@@ -41,7 +41,7 @@
   {
    "price": 28175.0,
    "type": "G6",
-   "info": "+0.32B",
+   "info": "+0.30B",
    "tier": 0,
    "tag": "Γ-6",
    "kind": "gamma",
@@ -59,7 +59,7 @@
   {
    "price": 27975.0,
    "type": "G1",
-   "info": "+0.49B",
+   "info": "+0.47B",
    "tier": 0,
    "tag": "Γ-1",
    "kind": "gamma",
@@ -105,13 +105,13 @@
    "price": 27550.0,
    "type": "CW0",
    "info": "0DTE",
-   "tier": 1,
-   "tag": "Call Wall 0DTE [+]",
+   "tier": 0,
+   "tag": "Call Wall 0DTE",
    "kind": "call",
    "front": true
   },
   {
-   "price": 27444.58,
+   "price": 27445.7,
    "type": "F",
    "info": "",
    "tier": 0,
@@ -120,7 +120,7 @@
    "front": false
   },
   {
-   "price": 27426.68,
+   "price": 27427.23,
    "type": "F0",
    "info": "0DTE",
    "tier": 0,
@@ -131,7 +131,7 @@
   {
    "price": 27350.0,
    "type": "PW",
-   "info": "-0.29B",
+   "info": "-0.30B",
    "tier": 1,
    "tag": "Put Wall [+]",
    "kind": "put",
@@ -144,15 +144,6 @@
    "tier": 1,
    "tag": "Put Wall 0DTE [+]",
    "kind": "put",
-   "front": true
-  },
-  {
-   "price": 27150.0,
-   "type": "G10",
-   "info": "-0.28B",
-   "tier": 1,
-   "tag": "Γ-10 [+]",
-   "kind": "gamma",
    "front": true
   },
   {
@@ -199,6 +190,15 @@
    "tag": "Γ-4",
    "kind": "gamma",
    "front": false
+  },
+  {
+   "price": 25700.0,
+   "type": "G10",
+   "info": "-0.27B",
+   "tier": 0,
+   "tag": "Γ-10",
+   "kind": "gamma",
+   "front": true
   }
  ],
  "snapshots": 58,
