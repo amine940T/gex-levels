@@ -1,11 +1,11 @@
 {
- "updated_utc": "2026-12-22T21:43:54+00:00",
- "asof": "2026-12-22 16:43 ET",
- "asof_epoch_ms": 1797975828069,
+ "updated_utc": "2026-12-23T00:33:44+00:00",
+ "asof": "2026-12-22 19:33 ET",
+ "asof_epoch_ms": 1797986018588,
  "session": "2026-12-23",
  "captured_et": "Tue 2026-12-22 16:00 ET",
  "name": "NDX+QQQ suite",
- "total_gex": "+0.97B",
+ "total_gex": "+0.98B",
  "regime": "POSITIVE",
  "source": "YAHOO",
  "status": "CLOSE",
@@ -22,10 +22,10 @@
   },
   {
    "price": 28475.0,
-   "type": "G8",
+   "type": "G7",
    "info": "+0.29B",
    "tier": 1,
-   "tag": "Γ-8 [+]",
+   "tag": "Γ-7 [+]",
    "kind": "gamma",
    "front": false
   },
@@ -40,10 +40,10 @@
   },
   {
    "price": 28175.0,
-   "type": "G5",
-   "info": "+0.33B",
+   "type": "G6",
+   "info": "+0.32B",
    "tier": 0,
-   "tag": "Γ-5",
+   "tag": "Γ-6",
    "kind": "gamma",
    "front": false
   },
@@ -76,10 +76,10 @@
   },
   {
    "price": 27875.0,
-   "type": "G6",
+   "type": "G5",
    "info": "+0.32B",
    "tier": 1,
-   "tag": "Γ-6 [+]",
+   "tag": "Γ-5 [+]",
    "kind": "gamma",
    "front": false
   },
@@ -111,7 +111,7 @@
    "front": true
   },
   {
-   "price": 27443.97,
+   "price": 27444.43,
    "type": "F",
    "info": "",
    "tier": 0,
@@ -120,7 +120,7 @@
    "front": false
   },
   {
-   "price": 27426.01,
+   "price": 27426.54,
    "type": "F0",
    "info": "0DTE",
    "tier": 0,
@@ -131,7 +131,7 @@
   {
    "price": 27350.0,
    "type": "PW",
-   "info": "-0.28B",
+   "info": "-0.29B",
    "tier": 1,
    "tag": "Put Wall [+]",
    "kind": "put",
@@ -148,28 +148,28 @@
   },
   {
    "price": 27150.0,
-   "type": "G9",
-   "info": "-0.29B",
-   "tier": 1,
-   "tag": "Γ-9 [+]",
-   "kind": "gamma",
-   "front": false
-  },
-  {
-   "price": 27000.0,
    "type": "G10",
    "info": "-0.28B",
-   "tier": 0,
-   "tag": "Γ-10",
+   "tier": 1,
+   "tag": "Γ-10 [+]",
    "kind": "gamma",
    "front": true
   },
   {
-   "price": 26325.0,
-   "type": "G7",
+   "price": 27000.0,
+   "type": "G9",
    "info": "-0.29B",
    "tier": 0,
-   "tag": "Γ-7",
+   "tag": "Γ-9",
+   "kind": "gamma",
+   "front": false
+  },
+  {
+   "price": 26325.0,
+   "type": "G8",
+   "info": "-0.29B",
+   "tier": 0,
+   "tag": "Γ-8",
    "kind": "gamma",
    "front": false
   },
