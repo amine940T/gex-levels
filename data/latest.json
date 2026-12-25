@@ -1,11 +1,11 @@
 {
- "updated_utc": "2026-12-25T06:40:46+00:00",
- "asof": "2026-12-25 01:40 ET",
- "asof_epoch_ms": 1798180841167,
+ "updated_utc": "2026-12-25T12:01:37+00:00",
+ "asof": "2026-12-25 07:01 ET",
+ "asof_epoch_ms": 1798200091161,
  "session": "2026-12-25",
  "captured_et": "Thu 2026-12-24 16:00 ET",
  "name": "NDX+QQQ suite",
- "total_gex": "+6.11B",
+ "total_gex": "+6.17B",
  "regime": "POSITIVE",
  "source": "YAHOO",
  "status": "CLOSE",
@@ -23,7 +23,7 @@
   {
    "price": 28800.0,
    "type": "CW",
-   "info": "+0.66B",
+   "info": "+0.65B",
    "tier": 2,
    "tag": "Call Wall [++]",
    "kind": "call",
@@ -51,8 +51,8 @@
    "price": 28375.0,
    "type": "G3",
    "info": "+0.49B",
-   "tier": 2,
-   "tag": "Γ-3 [++]",
+   "tier": 1,
+   "tag": "Γ-3 [+]",
    "kind": "gamma",
    "front": false
   },
@@ -77,7 +77,7 @@
   {
    "price": 28100.0,
    "type": "L5",
-   "info": "+0.22B",
+   "info": "+0.23B",
    "tier": 1,
    "tag": "λ-5 [+]",
    "kind": "lambda",
@@ -95,7 +95,7 @@
   {
    "price": 27975.0,
    "type": "G2",
-   "info": "+0.62B",
+   "info": "+0.63B",
    "tier": 2,
    "tag": "Γ-2 [++]",
    "kind": "gamma",
@@ -104,7 +104,7 @@
   {
    "price": 27900.0,
    "type": "L4",
-   "info": "+0.27B",
+   "info": "+0.28B",
    "tier": 1,
    "tag": "λ-4 [+]",
    "kind": "lambda",
@@ -113,7 +113,7 @@
   {
    "price": 27875.0,
    "type": "G5",
-   "info": "+0.45B",
+   "info": "+0.46B",
    "tier": 1,
    "tag": "Γ-5 [+]",
    "kind": "gamma",
@@ -129,7 +129,7 @@
    "front": false
   },
   {
-   "price": 27794.9,
+   "price": 27801.23,
    "type": "F0",
    "info": "Dec28",
    "tier": 3,
@@ -149,7 +149,7 @@
   {
    "price": 27600.0,
    "type": "L1",
-   "info": "+0.88B",
+   "info": "+0.89B",
    "tier": 1,
    "tag": "λ-1 [+]",
    "kind": "lambda",
@@ -158,14 +158,14 @@
   {
    "price": 27550.0,
    "type": "PW",
-   "info": "-0.21B",
+   "info": "-0.20B",
    "tier": 1,
    "tag": "Put Wall [+]",
    "kind": "put",
    "front": false
   },
   {
-   "price": 27495.01,
+   "price": 27493.34,
    "type": "F",
    "info": "",
    "tier": 0,
@@ -202,5 +202,5 @@
   }
  ],
  "snapshots": 58,
- "paste_chars": 29723
+ "paste_chars": 29724
 }
