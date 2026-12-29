@@ -1,11 +1,11 @@
 {
- "updated_utc": "2026-12-28T23:25:39+00:00",
- "asof": "2026-12-28 18:25 ET",
- "asof_epoch_ms": 1798500334576,
+ "updated_utc": "2026-12-29T03:42:17+00:00",
+ "asof": "2026-12-28 22:42 ET",
+ "asof_epoch_ms": 1798515730968,
  "session": "2026-12-29",
  "captured_et": "Mon 2026-12-28 16:00 ET",
  "name": "NDX+QQQ suite",
- "total_gex": "+4.29B",
+ "total_gex": "+4.36B",
  "regime": "POSITIVE",
  "source": "YAHOO",
  "status": "CLOSE",
@@ -41,7 +41,7 @@
   {
    "price": 28475.0,
    "type": "L3",
-   "info": "+0.39B",
+   "info": "+0.40B",
    "tier": 1,
    "tag": "λ-3 [+]",
    "kind": "lambda",
@@ -67,12 +67,12 @@
   },
   {
    "price": 28100.0,
-   "type": "L5",
-   "info": "+0.24B",
+   "type": "G10",
+   "info": "+0.28B",
    "tier": 1,
-   "tag": "λ-5 [+]",
-   "kind": "lambda",
-   "front": false
+   "tag": "Γ-10 [+]",
+   "kind": "gamma",
+   "front": true
   },
   {
    "price": 27975.0,
@@ -104,7 +104,7 @@
   {
    "price": 27875.0,
    "type": "G5",
-   "info": "+0.44B",
+   "info": "+0.45B",
    "tier": 2,
    "tag": "Γ-5 [++]",
    "kind": "gamma",
@@ -113,14 +113,23 @@
   {
    "price": 27875.0,
    "type": "L2",
-   "info": "+0.44B",
+   "info": "+0.45B",
    "tier": 2,
    "tag": "λ-2 [++]",
    "kind": "lambda",
    "front": false
   },
   {
-   "price": 27731.31,
+   "price": 27800.0,
+   "type": "L5",
+   "info": "+0.25B",
+   "tier": 1,
+   "tag": "λ-5 [+]",
+   "kind": "lambda",
+   "front": false
+  },
+  {
+   "price": 27742.02,
    "type": "F0",
    "info": "0DTE",
    "tier": 1,
@@ -140,7 +149,7 @@
   {
    "price": 27600.0,
    "type": "L1",
-   "info": "+0.96B",
+   "info": "+0.97B",
    "tier": 2,
    "tag": "λ-1 [++]",
    "kind": "lambda",
@@ -149,29 +158,20 @@
   {
    "price": 27575.0,
    "type": "PW",
-   "info": "-0.25B",
+   "info": "-0.27B",
    "tier": 2,
    "tag": "Put Wall [++]",
    "kind": "put",
    "front": false
   },
   {
-   "price": 27550.35,
+   "price": 27541.2,
    "type": "F",
    "info": "",
-   "tier": 1,
-   "tag": "Gamma Flip [+]",
+   "tier": 0,
+   "tag": "Gamma Flip",
    "kind": "flip",
    "front": false
-  },
-  {
-   "price": 27150.0,
-   "type": "G10",
-   "info": "-0.28B",
-   "tier": 0,
-   "tag": "Γ-10",
-   "kind": "gamma",
-   "front": true
   },
   {
    "price": 26750.0,
@@ -202,5 +202,5 @@
   }
  ],
  "snapshots": 58,
- "paste_chars": 29817
+ "paste_chars": 29814
 }
