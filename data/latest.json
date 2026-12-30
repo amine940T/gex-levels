@@ -1,15 +1,15 @@
 {
- "updated_utc": "2026-12-30T19:23:53+00:00",
- "asof": "2026-12-30 14:23 ET",
- "asof_epoch_ms": 1798658629919,
+ "updated_utc": "2026-12-30T19:47:34+00:00",
+ "asof": "2026-12-30 14:47 ET",
+ "asof_epoch_ms": 1798660049723,
  "session": "2026-12-30",
- "captured_et": "Wed 2026-12-30 14:23 ET",
+ "captured_et": "Wed 2026-12-30 14:47 ET",
  "name": "NDX+QQQ suite",
- "total_gex": "-2.48B",
+ "total_gex": "-2.43B",
  "regime": "NEGATIVE",
  "source": "YAHOO",
  "status": "DELAYED",
- "spot_ndx": 27420.92,
+ "spot_ndx": 27430.6,
  "levels": [
   {
    "price": 28600.0,
@@ -32,7 +32,7 @@
   {
    "price": 28475.0,
    "type": "L2",
-   "info": "+0.26B",
+   "info": "+0.27B",
    "tier": 1,
    "tag": "λ-2 [+]",
    "kind": "lambda",
@@ -41,7 +41,7 @@
   {
    "price": 27975.0,
    "type": "CW",
-   "info": "+0.38B",
+   "info": "+0.37B",
    "tier": 2,
    "tag": "Call Wall [++]",
    "kind": "call",
@@ -50,32 +50,59 @@
   {
    "price": 27875.0,
    "type": "G4",
-   "info": "+0.35B",
+   "info": "+0.37B",
    "tier": 1,
    "tag": "Γ-4 [+]",
    "kind": "gamma",
    "front": false
   },
   {
-   "price": 27651.71,
+   "price": 27700.0,
+   "type": "L5",
+   "info": "+0.16B",
+   "tier": 2,
+   "tag": "λ-5 [++]",
+   "kind": "lambda",
+   "front": false
+  },
+  {
+   "price": 27677.22,
    "type": "F0",
    "info": "0DTE",
-   "tier": 1,
-   "tag": "Gamma Flip 0DTE [+]",
+   "tier": 2,
+   "tag": "Gamma Flip 0DTE [++]",
    "kind": "flip",
    "front": true
   },
   {
-   "price": 27574.65,
+   "price": 27599.13,
    "type": "F",
    "info": "",
-   "tier": 2,
-   "tag": "Gamma Flip [++]",
+   "tier": 0,
+   "tag": "Gamma Flip",
    "kind": "flip",
    "front": false
   },
   {
    "price": 27550.0,
+   "type": "G1",
+   "info": "-0.48B",
+   "tier": 2,
+   "tag": "Γ-1 [++]",
+   "kind": "gamma",
+   "front": false
+  },
+  {
+   "price": 27500.0,
+   "type": "L3",
+   "info": "-0.17B",
+   "tier": 1,
+   "tag": "λ-3 [+]",
+   "kind": "lambda",
+   "front": false
+  },
+  {
+   "price": 27475.0,
    "type": "CW0",
    "info": "0DTE",
    "tier": 2,
@@ -84,30 +111,12 @@
    "front": true
   },
   {
-   "price": 27500.0,
-   "type": "L4",
-   "info": "-0.18B",
-   "tier": 1,
-   "tag": "λ-4 [+]",
-   "kind": "lambda",
-   "front": false
-  },
-  {
    "price": 27450.0,
-   "type": "G8",
-   "info": "-0.30B",
-   "tier": 1,
-   "tag": "Γ-8 [+]",
+   "type": "G6",
+   "info": "-0.32B",
+   "tier": 2,
+   "tag": "Γ-6 [++]",
    "kind": "gamma",
-   "front": false
-  },
-  {
-   "price": 27450.0,
-   "type": "L3",
-   "info": "-0.19B",
-   "tier": 1,
-   "tag": "λ-3 [+]",
-   "kind": "lambda",
    "front": false
   },
   {
@@ -121,37 +130,37 @@
   },
   {
    "price": 27350.0,
-   "type": "PW",
-   "info": "-0.36B",
+   "type": "G10",
+   "info": "-0.27B",
    "tier": 1,
-   "tag": "Put Wall [+]",
-   "kind": "put",
-   "front": false
+   "tag": "Γ-10 [+]",
+   "kind": "gamma",
+   "front": true
   },
   {
    "price": 27300.0,
-   "type": "L5",
+   "type": "L4",
    "info": "+0.16B",
-   "tier": 0,
-   "tag": "λ-5",
+   "tier": 1,
+   "tag": "λ-4 [+]",
    "kind": "lambda",
    "front": false
   },
   {
    "price": 27150.0,
-   "type": "G1",
-   "info": "-0.50B",
+   "type": "PW",
+   "info": "-0.46B",
    "tier": 0,
-   "tag": "Γ-1",
-   "kind": "gamma",
+   "tag": "Put Wall",
+   "kind": "put",
    "front": false
   },
   {
    "price": 27000.0,
-   "type": "G6",
-   "info": "-0.32B",
+   "type": "G7",
+   "info": "-0.30B",
    "tier": 0,
-   "tag": "Γ-6",
+   "tag": "Γ-7",
    "kind": "gamma",
    "front": false
   },
@@ -163,15 +172,6 @@
    "tag": "Γ-3",
    "kind": "gamma",
    "front": false
-  },
-  {
-   "price": 26325.0,
-   "type": "G10",
-   "info": "-0.26B",
-   "tier": 0,
-   "tag": "Γ-10",
-   "kind": "gamma",
-   "front": true
   },
   {
    "price": 26000.0,
@@ -193,14 +193,14 @@
   },
   {
    "price": 25925.0,
-   "type": "G7",
+   "type": "G8",
    "info": "-0.30B",
    "tier": 0,
-   "tag": "Γ-7",
+   "tag": "Γ-8",
    "kind": "gamma",
    "front": false
   }
  ],
  "snapshots": 58,
- "paste_chars": 29771
+ "paste_chars": 29773
 }
