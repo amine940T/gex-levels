@@ -1,7 +1,7 @@
 {
- "updated_utc": "2027-01-01T13:17:35+00:00",
- "asof": "2027-01-01 08:17 ET",
- "asof_epoch_ms": 1798809450388,
+ "updated_utc": "2027-01-01T13:47:33+00:00",
+ "asof": "2027-01-01 08:47 ET",
+ "asof_epoch_ms": 1798811247304,
  "session": "2027-01-01",
  "captured_et": "Thu 2026-12-31 16:00 ET",
  "name": "NDX+QQQ suite",
@@ -59,7 +59,7 @@
   {
    "price": 27600.0,
    "type": "CW",
-   "info": "+1.01B",
+   "info": "+1.02B",
    "tier": 3,
    "tag": "Call Wall [+++]",
    "kind": "call",
@@ -86,14 +86,14 @@
   {
    "price": 27500.0,
    "type": "L4",
-   "info": "-0.29B",
+   "info": "-0.30B",
    "tier": 1,
    "tag": "λ-4 [+]",
    "kind": "lambda",
    "front": false
   },
   {
-   "price": 27458.85,
+   "price": 27459.08,
    "type": "F",
    "info": "",
    "tier": 0,
@@ -111,7 +111,7 @@
    "front": true
   },
   {
-   "price": 27210.75,
+   "price": 27211.05,
    "type": "F0",
    "info": "Jan04",
    "tier": 0,
@@ -202,5 +202,5 @@
   }
  ],
  "snapshots": 58,
- "paste_chars": 29782
+ "paste_chars": 29783
 }
