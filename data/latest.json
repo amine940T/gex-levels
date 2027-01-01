@@ -1,11 +1,11 @@
 {
- "updated_utc": "2027-01-01T12:07:35+00:00",
- "asof": "2027-01-01 07:07 ET",
- "asof_epoch_ms": 1798805242175,
+ "updated_utc": "2027-01-01T13:17:35+00:00",
+ "asof": "2027-01-01 08:17 ET",
+ "asof_epoch_ms": 1798809450388,
  "session": "2027-01-01",
  "captured_et": "Thu 2026-12-31 16:00 ET",
  "name": "NDX+QQQ suite",
- "total_gex": "-2.02B",
+ "total_gex": "-2.03B",
  "regime": "NEGATIVE",
  "source": "YAHOO",
  "status": "CLOSE",
@@ -32,7 +32,7 @@
   {
    "price": 27975.0,
    "type": "G8",
-   "info": "+0.32B",
+   "info": "+0.31B",
    "tier": 2,
    "tag": "Γ-8 [++]",
    "kind": "gamma",
@@ -93,7 +93,7 @@
    "front": false
   },
   {
-   "price": 27458.31,
+   "price": 27458.85,
    "type": "F",
    "info": "",
    "tier": 0,
@@ -111,7 +111,7 @@
    "front": true
   },
   {
-   "price": 27210.05,
+   "price": 27210.75,
    "type": "F0",
    "info": "Jan04",
    "tier": 0,
@@ -202,5 +202,5 @@
   }
  ],
  "snapshots": 58,
- "paste_chars": 29781
+ "paste_chars": 29782
 }
