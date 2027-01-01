@@ -1,9 +1,9 @@
 {
- "updated_utc": "2027-01-01T16:17:31+00:00",
- "asof": "2027-01-01 11:17 ET",
- "asof_epoch_ms": 1798820248057,
+ "updated_utc": "2027-01-01T16:47:26+00:00",
+ "asof": "2027-01-01 11:47 ET",
+ "asof_epoch_ms": 1798822043560,
  "session": "2027-01-01",
- "captured_et": "Fri 2027-01-01 11:17 ET",
+ "captured_et": "Fri 2027-01-01 11:47 ET",
  "name": "NDX+QQQ suite",
  "total_gex": "-2.26B",
  "regime": "NEGATIVE",
@@ -75,7 +75,7 @@
    "front": true
   },
   {
-   "price": 27551.55,
+   "price": 27551.61,
    "type": "F",
    "info": "",
    "tier": 2,
@@ -102,7 +102,7 @@
    "front": false
   },
   {
-   "price": 27191.07,
+   "price": 27191.14,
    "type": "F0",
    "info": "Jan04",
    "tier": 1,
@@ -202,5 +202,5 @@
   }
  ],
  "snapshots": 58,
- "paste_chars": 29796
+ "paste_chars": 29799
 }
