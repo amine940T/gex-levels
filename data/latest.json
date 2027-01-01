@@ -1,14 +1,14 @@
 {
- "updated_utc": "2027-01-01T20:54:52+00:00",
- "asof": "2027-01-01 15:54 ET",
- "asof_epoch_ms": 1798836888355,
- "session": "2027-01-01",
+ "updated_utc": "2027-01-01T21:13:30+00:00",
+ "asof": "2027-01-01 16:13 ET",
+ "asof_epoch_ms": 1798838003493,
+ "session": "2027-01-04",
  "captured_et": "Fri 2027-01-01 15:54 ET",
  "name": "NDX+QQQ suite",
  "total_gex": "-2.27B",
  "regime": "NEGATIVE",
  "source": "YAHOO",
- "status": "DELAYED",
+ "status": "CLOSE",
  "spot_ndx": 27270.07,
  "levels": [
   {
@@ -68,14 +68,14 @@
   {
    "price": 27575.0,
    "type": "CW0",
-   "info": "Jan04",
+   "info": "0DTE",
    "tier": 3,
-   "tag": "Call Wall Jan04 [+++]",
+   "tag": "Call Wall 0DTE [+++]",
    "kind": "call",
    "front": true
   },
   {
-   "price": 27552.9,
+   "price": 27553.0,
    "type": "F",
    "info": "",
    "tier": 2,
@@ -102,20 +102,20 @@
    "front": false
   },
   {
-   "price": 27191.73,
+   "price": 27191.97,
    "type": "F0",
-   "info": "Jan04",
+   "info": "0DTE",
    "tier": 1,
-   "tag": "Gamma Flip Jan04 [+]",
+   "tag": "Gamma Flip 0DTE [+]",
    "kind": "flip",
    "front": true
   },
   {
    "price": 27175.0,
    "type": "PW0",
-   "info": "Jan04",
-   "tier": 1,
-   "tag": "Put Wall Jan04 [+]",
+   "info": "0DTE",
+   "tier": 2,
+   "tag": "Put Wall 0DTE [++]",
    "kind": "put",
    "front": true
   },
@@ -123,8 +123,8 @@
    "price": 27175.0,
    "type": "G1",
    "info": "-0.46B",
-   "tier": 1,
-   "tag": "Γ-1 [+]",
+   "tier": 2,
+   "tag": "Γ-1 [++]",
    "kind": "gamma",
    "front": false
   },
