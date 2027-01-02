@@ -1,0 +1,13 @@
+{
+  "symbol": "QQQ",
+  "spot": 653.75,
+  "rate": 0.0425,
+  "div_yield": 0.006,
+  "captured": "2026-12-09T10:47:23.760384-05:00",
+  "spot_time": "2026-12-09T10:47:00-05:00",
+  "contracts": 4717,
+  "roots": {
+    "QQQ": 5131
+  },
+  "file": "QQQ_1047.csv.gz"
+}
